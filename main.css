@@ -715,9 +715,11 @@ body,
   gap: 5px;
 }
 .sn-chip.is-on {
-  background: var(--sn-sky-wash);
+  background: var(--sn-sky);
   border-color: var(--sn-sky);
-  color: var(--sn-sky-ink);
+  color: #06222E;
+  font-weight: 800;
+  box-shadow: inset 0 0 0 1px rgba(6, 34, 46, 0.18);
 }
 .sn-chip.is-dash {
   border-style: dashed;

@@ -14253,19 +14253,19 @@ Error generating stack: ` + i.message + `
   var import_react = __toESM(require_react());
 
   // src/photos/pill-box.jpg
-  var pill_box_default = "./G7IA5VZX.jpg";
+  var pill_box_default = "./assets/G7IA5VZX.jpg";
 
   // src/photos/syrup.jpg
-  var syrup_default = "./7QUFVSGK.jpg";
+  var syrup_default = "./assets/7QUFVSGK.jpg";
 
   // src/photos/vitamins.jpg
-  var vitamins_default = "./RW2O3IQY.jpg";
+  var vitamins_default = "./assets/RW2O3IQY.jpg";
 
   // src/photos/tube.jpg
-  var tube_default = "./OFPUPDXB.jpg";
+  var tube_default = "./assets/OFPUPDXB.jpg";
 
   // src/photos/drops.jpg
-  var drops_default = "./BEEW2EDV.jpg";
+  var drops_default = "./assets/BEEW2EDV.jpg";
 
   // src/data.ts
   var PHOTOS = {
@@ -14624,7 +14624,28 @@ Error generating stack: ` + i.message + `
 
   // src/persist.ts
   var KEY = "elnour.v1";
+  var HOURS = 12;
+  function storage() {
+    try {
+      const store = window.sessionStorage;
+      const probe = "__elnour_probe";
+      store.setItem(probe, "1");
+      store.removeItem(probe);
+      return store;
+    } catch (error) {
+      return null;
+    }
+  }
   function readBag() {
+    const store = storage();
+    if (store) {
+      try {
+        const raw = store.getItem(KEY);
+        return raw ? JSON.parse(raw) : {};
+      } catch (error) {
+        return {};
+      }
+    }
     try {
       const raw = typeof window === "undefined" ? "" : String(window.name || "");
       if (!raw || raw.charAt(0) !== "{") return {};
@@ -14635,26 +14656,39 @@ Error generating stack: ` + i.message + `
       return {};
     }
   }
-  function readValue(key) {
-    const bag = readBag();
-    return key in bag ? bag[key] : void 0;
-  }
-  function writeValue(key, value) {
-    const bag = readBag();
-    bag[key] = value;
+  function writeBag(bag) {
+    const store = storage();
+    if (store) {
+      try {
+        store.setItem(KEY, JSON.stringify(bag));
+        return;
+      } catch (error) {
+      }
+    }
     try {
       window.name = JSON.stringify({ [KEY]: bag });
     } catch (error) {
     }
+  }
+  function readValue(key) {
+    const entry = readBag()[key];
+    if (!entry || typeof entry !== "object") return void 0;
+    if (typeof entry.exp === "number" && entry.exp < Date.now()) {
+      dropValue(key);
+      return void 0;
+    }
+    return entry.v;
+  }
+  function writeValue(key, value) {
+    const bag = readBag();
+    bag[key] = { v: value, exp: Date.now() + HOURS * 3600 * 1e3 };
+    writeBag(bag);
   }
   function dropValue(key) {
     const bag = readBag();
     if (!(key in bag)) return;
     delete bag[key];
-    try {
-      window.name = JSON.stringify({ [KEY]: bag });
-    } catch (error) {
-    }
+    writeBag(bag);
   }
 
   // src/store.tsx
@@ -14680,7 +14714,7 @@ Error generating stack: ` + i.message + `
     let disc = 0;
     const c = COUPONS.find((x) => x.code === coupon);
     if (c && sub >= c.min) {
-      if (c.kind === "pct") disc = Math.round(sub * c.value) / 100;
+      if (c.kind === "pct") disc = Math.round(sub * c.value / 100);
       else if (c.kind === "flat") disc = c.value;
       else fee = 0;
     }
@@ -14839,6 +14873,9 @@ Error generating stack: ` + i.message + `
     const [people, setPeople] = (0, import_react.useState)({});
     const [ready, setReady] = (0, import_react.useState)(false);
     const [sessionUser, setSessionUser] = (0, import_react.useState)(null);
+    (0, import_react.useEffect)(() => {
+      document.documentElement.setAttribute("data-theme", ui.theme);
+    }, [ui.theme]);
     const toast = (0, import_react.useCallback)((msg) => {
       setToastMsg(msg);
       window.setTimeout(() => setToastMsg((now) => now === msg ? "" : now), 2600);
@@ -15484,6 +15521,16 @@ Error generating stack: ` + i.message + `
         await reload();
       })();
     };
+    const isBranchAccount = async () => {
+      const who = currentSession();
+      if (!who) return false;
+      try {
+        const rows = await select("profiles", "select=role&id=eq." + who.user_id);
+        return Boolean(rows[0] && rows[0].role === "staff");
+      } catch (error) {
+        return false;
+      }
+    };
     const staffOut = () => {
       signOut();
     };
@@ -15548,6 +15595,7 @@ Error generating stack: ` + i.message + `
       changePassword: changePassword2,
       deleteAccount,
       isStaff,
+      isBranchAccount,
       staffName,
       staffOut,
       catalog,
@@ -16260,7 +16308,7 @@ Error generating stack: ` + i.message + `
     if (!product) return /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(Empty, { icon: "box", title: "\u0627\u0644\u0635\u0646\u0641 \u0645\u0634 \u0645\u0648\u062C\u0648\u062F", body: "\u064A\u0645\u0643\u0646 \u0627\u0644\u0635\u064A\u062F\u0644\u064A \u0634\u0627\u0644\u0647 \u0645\u0646 \u0627\u0644\u0641\u0631\u0639.", action: /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(Link, { to: "/search", className: "sn-btn is-primary", children: "\u062F\u0648\u0651\u0631" }) });
     const state = stockLabel(product.stock, product.active !== false);
     const fav = s.fav.indexOf(product.id) >= 0;
-    const sameIng = product.alt.map((aid) => s.byId[aid]).filter((p) => p && p.id !== product.id);
+    const sameIng = s.catalog.filter((p) => p && p.id !== product.id && p.active !== false && normAr(p.ing) === normAr(product.ing));
     const similar = s.catalog.filter((p) => p.cat === product.cat && p.id !== product.id && p.active !== false).slice(0, 3);
     const canBuy = product.active !== false && product.stock > 0;
     return /* @__PURE__ */ (0, import_jsx_runtime3.jsxs)("div", { className: "sn-screen", children: [
@@ -16675,7 +16723,7 @@ Error generating stack: ` + i.message + `
             order.mode === "pickup" ? "\u0627\u0633\u062A\u0644\u0627\u0645 \u0645\u0646 \u0627\u0644\u0641\u0631\u0639" : "\u062A\u0648\u0635\u064A\u0644"
           ] })
         ] }),
-        /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("span", { className: "sn-status is-" + order.status, children: stepLabel(order.status, order.mode === "pickup") })
+        order.status === "cancelled" ? /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("span", { className: "sn-status is-" + order.status, children: stepLabel(order.status, order.mode === "pickup") }) : null
       ] }),
       order.status === "cancelled" ? /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(Notice, { tone: "warn", icon: "alert", children: "\u0627\u0644\u0637\u0644\u0628 \u0627\u062A\u0644\u063A\u0649 \u0648\u0627\u0644\u0623\u0635\u0646\u0627\u0641 \u0631\u062C\u0639\u062A \u0644\u0644\u0645\u062E\u0632\u0648\u0646." }) : /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("div", { className: "sn-track", children: steps.map((status, index) => {
         const hit = done(status);
@@ -17507,9 +17555,9 @@ Error generating stack: ` + i.message + `
     };
     return /* @__PURE__ */ (0, import_jsx_runtime6.jsxs)("div", { className: "sn-screen is-chat", children: [
       /* @__PURE__ */ (0, import_jsx_runtime6.jsxs)("div", { className: "sn-chat-head", children: [
-        /* @__PURE__ */ (0, import_jsx_runtime6.jsx)("span", { className: "sn-avatar", children: "\u0645" }),
+        /* @__PURE__ */ (0, import_jsx_runtime6.jsx)("span", { className: "sn-avatar", children: initials(s.staffName) }),
         /* @__PURE__ */ (0, import_jsx_runtime6.jsxs)("div", { children: [
-          /* @__PURE__ */ (0, import_jsx_runtime6.jsx)("p", { className: "sn-profile-name", children: "\u0645\u0646\u0649 \u0639\u0628\u062F \u0627\u0644\u0631\u062D\u0645\u0646" }),
+          /* @__PURE__ */ (0, import_jsx_runtime6.jsx)("p", { className: "sn-profile-name", children: s.staffName }),
           /* @__PURE__ */ (0, import_jsx_runtime6.jsxs)("p", { className: "sn-chat-meta", children: [
             /* @__PURE__ */ (0, import_jsx_runtime6.jsx)("span", { className: "sn-on" }),
             " \u0635\u064A\u062F\u0644\u064A \xB7 \u0635\u064A\u062F\u0644\u064A\u0629 \u0627\u0644\u0646\u0648\u0631"
@@ -17759,7 +17807,7 @@ Error generating stack: ` + i.message + `
           /* @__PURE__ */ (0, import_jsx_runtime7.jsxs)("div", { className: "sn-card-actions", children: [
             next ? /* @__PURE__ */ (0, import_jsx_runtime7.jsx)("button", { type: "button", className: "sn-btn is-primary is-sm", onClick: () => void s.advanceOrder(o.id).then((r) => s.toast(r.msg)), children: next === "confirmed" ? "\u0623\u0643\u0651\u062F" : next === "preparing" ? "\u0627\u0628\u062F\u0623 \u0627\u0644\u062A\u062D\u0636\u064A\u0631" : next === "out" ? o.mode === "pickup" ? "\u062C\u0627\u0647\u0632 \u0644\u0644\u0627\u0633\u062A\u0644\u0627\u0645" : "\u062E\u0631\u062C \u0644\u0644\u062A\u0648\u0635\u064A\u0644" : "\u0627\u062A\u0633\u0644\u0645" }) : null,
             o.status !== "delivered" && o.status !== "cancelled" ? /* @__PURE__ */ (0, import_jsx_runtime7.jsx)("button", { type: "button", className: "sn-btn is-ghost is-sm", onClick: () => void s.cancelOrder(o.id).then((r) => s.toast(r.msg)), children: "\u0625\u0644\u063A\u0627\u0621" }) : null,
-            /* @__PURE__ */ (0, import_jsx_runtime7.jsx)(Link, { to: "/orders/" + o.id, className: "sn-btn is-ghost is-sm", children: "\u0627\u0644\u062A\u0641\u0627\u0635\u064A\u0644" })
+            /* @__PURE__ */ (0, import_jsx_runtime7.jsx)(Link, { to: "/pharmacy/order/" + o.id, className: "sn-btn is-ghost is-sm", children: "\u0627\u0644\u062A\u0641\u0627\u0635\u064A\u0644" })
           ] })
         ] }, o.id);
       }) }) : /* @__PURE__ */ (0, import_jsx_runtime7.jsx)(Empty, { icon: "box", title: "\u0645\u0641\u064A\u0634 \u0637\u0644\u0628\u0627\u062A \u0641\u064A \u0627\u0644\u0642\u0633\u0645 \u062F\u0647", body: "\u0627\u0644\u0637\u0644\u0628\u0627\u062A \u0627\u0644\u062C\u062F\u064A\u062F\u0629 \u0628\u062A\u0638\u0647\u0631 \u0647\u0646\u0627 \u0623\u0648\u0644 \u0645\u0627 \u0627\u0644\u0639\u0645\u064A\u0644 \u064A\u0623\u0643\u062F." })
@@ -18065,9 +18113,16 @@ Error generating stack: ` + i.message + `
       setError("");
       setBusy(true);
       const result = await s.signIn(phone, pass);
-      setBusy(false);
       if (!result.ok) {
+        setBusy(false);
         setError(result.msg);
+        return;
+      }
+      const allowed = await s.isBranchAccount();
+      setBusy(false);
+      if (!allowed) {
+        s.signOut();
+        setError("\u0627\u0644\u062D\u0633\u0627\u0628 \u062F\u0647 \u062D\u0633\u0627\u0628 \u0639\u0645\u064A\u0644\u060C \u0645\u0634 \u062D\u0633\u0627\u0628 \u0641\u0631\u0639. \u0644\u0648\u062D\u0629 \u0627\u0644\u0635\u064A\u062F\u0644\u064A \u0628\u062A\u0641\u062A\u062D \u0628\u062D\u0633\u0627\u0628 \u0627\u0644\u0641\u0631\u0639 \u0628\u0633.");
         return;
       }
       s.toast(result.msg);
@@ -18090,6 +18145,90 @@ Error generating stack: ` + i.message + `
         /* @__PURE__ */ (0, import_jsx_runtime7.jsx)("button", { type: "button", className: "sn-btn is-primary is-block", onClick: () => void withPassword(), disabled: busy || !phone || !pass, children: "\u062F\u062E\u0648\u0644" })
       ] }) }),
       /* @__PURE__ */ (0, import_jsx_runtime7.jsx)(Link, { to: "/", className: "sn-link is-block-center", children: "\u0631\u062C\u0648\u0639 \u0644\u0644\u062A\u0637\u0628\u064A\u0642" })
+    ] });
+  }
+  function PharmacyOrder({ id: id2 }) {
+    const s = useStore();
+    const order = s.allOrders.find((o) => o.id === id2);
+    if (!order) return /* @__PURE__ */ (0, import_jsx_runtime7.jsx)(Empty, { icon: "box", title: "\u0627\u0644\u0637\u0644\u0628 \u0645\u0634 \u0645\u0648\u062C\u0648\u062F", body: "\u0627\u0644\u0637\u0644\u0628 \u062F\u0647 \u0645\u0634 \u0641\u064A \u0637\u0644\u0628\u0627\u062A \u0627\u0644\u0641\u0631\u0639.", action: /* @__PURE__ */ (0, import_jsx_runtime7.jsx)(Link, { to: "/pharmacy/orders", className: "sn-btn is-primary", children: "\u0637\u0644\u0628\u0627\u062A \u0627\u0644\u0641\u0631\u0639" }) });
+    const index = STATUS_STEPS.indexOf(order.status);
+    const next = index >= 0 && index < STATUS_STEPS.length - 1 ? STATUS_STEPS[index + 1] : null;
+    return /* @__PURE__ */ (0, import_jsx_runtime7.jsxs)("div", { className: "sn-screen", children: [
+      /* @__PURE__ */ (0, import_jsx_runtime7.jsxs)("div", { className: "sn-order-head", children: [
+        /* @__PURE__ */ (0, import_jsx_runtime7.jsxs)("div", { children: [
+          /* @__PURE__ */ (0, import_jsx_runtime7.jsxs)("h1", { className: "sn-h1 is-tight", children: [
+            "\u0637\u0644\u0628 ",
+            order.id
+          ] }),
+          /* @__PURE__ */ (0, import_jsx_runtime7.jsxs)("p", { className: "sn-sub", children: [
+            fmtWhen(order.at),
+            " \xB7 ",
+            order.mode === "pickup" ? "\u0627\u0633\u062A\u0644\u0627\u0645 \u0645\u0646 \u0627\u0644\u0641\u0631\u0639" : "\u062A\u0648\u0635\u064A\u0644",
+            " \xB7 ",
+            order.pay === "cash" ? "\u0643\u0627\u0634" : "\u0628\u0637\u0627\u0642\u0629",
+            " \u0639\u0646\u062F \u0627\u0644\u0627\u0633\u062A\u0644\u0627\u0645"
+          ] })
+        ] }),
+        /* @__PURE__ */ (0, import_jsx_runtime7.jsx)("span", { className: "sn-status is-" + order.status, children: stepLabel2(order.status, order.mode === "pickup") })
+      ] }),
+      /* @__PURE__ */ (0, import_jsx_runtime7.jsx)(Section, { title: "\u0627\u0644\u0623\u0635\u0646\u0627\u0641", children: /* @__PURE__ */ (0, import_jsx_runtime7.jsx)("div", { className: "sn-rows", children: order.items.map((item) => {
+        const prod = s.byId[item.pid];
+        return /* @__PURE__ */ (0, import_jsx_runtime7.jsxs)("div", { className: "sn-row is-plain", children: [
+          prod ? /* @__PURE__ */ (0, import_jsx_runtime7.jsx)(Photo, { product: prod, size: 44 }) : /* @__PURE__ */ (0, import_jsx_runtime7.jsx)("span", { className: "sn-photo", style: { width: 44, height: 44 } }),
+          /* @__PURE__ */ (0, import_jsx_runtime7.jsxs)("span", { className: "sn-row-main", children: [
+            /* @__PURE__ */ (0, import_jsx_runtime7.jsx)("span", { className: "sn-row-name", children: item.n }),
+            /* @__PURE__ */ (0, import_jsx_runtime7.jsxs)("span", { className: "sn-row-meta", children: [
+              item.qty,
+              " \xD7 ",
+              money(item.price)
+            ] })
+          ] }),
+          /* @__PURE__ */ (0, import_jsx_runtime7.jsx)(Price, { value: item.qty * item.price, size: "sm" })
+        ] }, item.pid);
+      }) }) }),
+      /* @__PURE__ */ (0, import_jsx_runtime7.jsx)(Section, { title: "\u0627\u0644\u0641\u0627\u062A\u0648\u0631\u0629", children: /* @__PURE__ */ (0, import_jsx_runtime7.jsxs)("div", { className: "sn-totals", children: [
+        /* @__PURE__ */ (0, import_jsx_runtime7.jsxs)("div", { children: [
+          /* @__PURE__ */ (0, import_jsx_runtime7.jsx)("span", { children: "\u0627\u0644\u0623\u0635\u0646\u0627\u0641" }),
+          /* @__PURE__ */ (0, import_jsx_runtime7.jsx)("b", { children: money(order.sub) })
+        ] }),
+        /* @__PURE__ */ (0, import_jsx_runtime7.jsxs)("div", { children: [
+          /* @__PURE__ */ (0, import_jsx_runtime7.jsx)("span", { children: order.mode === "pickup" ? "\u0627\u0644\u0627\u0633\u062A\u0644\u0627\u0645" : "\u0627\u0644\u062A\u0648\u0635\u064A\u0644" }),
+          /* @__PURE__ */ (0, import_jsx_runtime7.jsx)("b", { children: order.fee ? money(order.fee) : "\u0645\u062C\u0627\u0646\u064A" })
+        ] }),
+        order.disc ? /* @__PURE__ */ (0, import_jsx_runtime7.jsxs)("div", { className: "is-disc", children: [
+          /* @__PURE__ */ (0, import_jsx_runtime7.jsx)("span", { children: "\u0627\u0644\u062E\u0635\u0645" }),
+          /* @__PURE__ */ (0, import_jsx_runtime7.jsxs)("b", { children: [
+            "- ",
+            money(order.disc)
+          ] })
+        ] }) : null,
+        /* @__PURE__ */ (0, import_jsx_runtime7.jsxs)("div", { className: "is-total", children: [
+          /* @__PURE__ */ (0, import_jsx_runtime7.jsx)("span", { children: "\u0627\u0644\u0625\u062C\u0645\u0627\u0644\u064A" }),
+          /* @__PURE__ */ (0, import_jsx_runtime7.jsx)("b", { children: money(order.total) })
+        ] })
+      ] }) }),
+      /* @__PURE__ */ (0, import_jsx_runtime7.jsx)(Section, { title: order.mode === "pickup" ? "\u0627\u0644\u0627\u0633\u062A\u0644\u0627\u0645" : "\u0627\u0644\u062A\u0648\u0635\u064A\u0644", children: /* @__PURE__ */ (0, import_jsx_runtime7.jsxs)("div", { className: "sn-card", children: [
+        order.mode === "pickup" ? /* @__PURE__ */ (0, import_jsx_runtime7.jsxs)(import_jsx_runtime7.Fragment, { children: [
+          /* @__PURE__ */ (0, import_jsx_runtime7.jsx)("p", { className: "sn-card-title", children: BRANCH.name }),
+          /* @__PURE__ */ (0, import_jsx_runtime7.jsx)("p", { className: "sn-card-meta", children: BRANCH.address })
+        ] }) : /* @__PURE__ */ (0, import_jsx_runtime7.jsxs)(import_jsx_runtime7.Fragment, { children: [
+          /* @__PURE__ */ (0, import_jsx_runtime7.jsx)("p", { className: "sn-card-title", children: order.addr || "\u0627\u0644\u0639\u0646\u0648\u0627\u0646 \u0627\u0644\u0645\u0633\u062C\u0644" }),
+          /* @__PURE__ */ (0, import_jsx_runtime7.jsx)("p", { className: "sn-card-meta", children: order.slot || "\u0623\u0642\u0631\u0628 \u0645\u064A\u0639\u0627\u062F \u0645\u062A\u0627\u062D" })
+        ] }),
+        order.note ? /* @__PURE__ */ (0, import_jsx_runtime7.jsxs)("p", { className: "sn-kv", children: [
+          /* @__PURE__ */ (0, import_jsx_runtime7.jsx)("span", { children: "\u0645\u0644\u0627\u062D\u0638\u0629 \u0627\u0644\u0639\u0645\u064A\u0644" }),
+          /* @__PURE__ */ (0, import_jsx_runtime7.jsx)("b", { children: order.note })
+        ] }) : null,
+        order.patient ? /* @__PURE__ */ (0, import_jsx_runtime7.jsxs)("p", { className: "sn-kv", children: [
+          /* @__PURE__ */ (0, import_jsx_runtime7.jsx)("span", { children: "\u0627\u0644\u062F\u0648\u0627 \u0644\u0640" }),
+          /* @__PURE__ */ (0, import_jsx_runtime7.jsx)("b", { children: order.patient })
+        ] }) : null
+      ] }) }),
+      /* @__PURE__ */ (0, import_jsx_runtime7.jsxs)("div", { className: "sn-actions-row", children: [
+        next ? /* @__PURE__ */ (0, import_jsx_runtime7.jsx)("button", { type: "button", className: "sn-btn is-primary is-sm", onClick: () => void s.advanceOrder(order.id).then((r) => s.toast(r.msg)), children: next === "confirmed" ? "\u0623\u0643\u0651\u062F \u0627\u0644\u0637\u0644\u0628" : next === "preparing" ? "\u0627\u0628\u062F\u0623 \u0627\u0644\u062A\u062D\u0636\u064A\u0631" : next === "out" ? order.mode === "pickup" ? "\u062C\u0627\u0647\u0632 \u0644\u0644\u0627\u0633\u062A\u0644\u0627\u0645" : "\u062E\u0631\u062C \u0644\u0644\u062A\u0648\u0635\u064A\u0644" : "\u0627\u062A\u0633\u0644\u0645" }) : null,
+        order.status !== "delivered" && order.status !== "cancelled" ? /* @__PURE__ */ (0, import_jsx_runtime7.jsx)("button", { type: "button", className: "sn-btn is-ghost is-sm", onClick: () => void s.cancelOrder(order.id).then((r) => s.toast(r.msg)), children: "\u0625\u0644\u063A\u0627\u0621" }) : null,
+        /* @__PURE__ */ (0, import_jsx_runtime7.jsx)(Link, { to: "/pharmacy/orders", className: "sn-btn is-ghost is-sm", children: "\u0643\u0644 \u0637\u0644\u0628\u0627\u062A \u0627\u0644\u0641\u0631\u0639" })
+      ] })
     ] });
   }
 
@@ -18138,6 +18277,7 @@ Error generating stack: ` + i.message + `
         if (!staff) return { title: "\u062F\u062E\u0648\u0644 \u0627\u0644\u0635\u064A\u062F\u0644\u064A", back: "/", node: /* @__PURE__ */ (0, import_jsx_runtime8.jsx)(PharmacyLogin, {}), tabs: false };
         if (!tail || tail === "login") return { title: "\u0644\u0648\u062D\u0629 \u0627\u0644\u0635\u064A\u062F\u0644\u064A", back: "/", node: /* @__PURE__ */ (0, import_jsx_runtime8.jsx)(PharmacyHome, {}), tabs: false };
         if (tail === "orders") return { title: "\u0637\u0644\u0628\u0627\u062A \u0627\u0644\u0641\u0631\u0639", back: "/pharmacy", node: /* @__PURE__ */ (0, import_jsx_runtime8.jsx)(PharmacyOrders, {}), tabs: false };
+        if (tail === "order") return { title: "\u062A\u0641\u0627\u0635\u064A\u0644 \u0627\u0644\u0637\u0644\u0628", back: "/pharmacy/orders", node: /* @__PURE__ */ (0, import_jsx_runtime8.jsx)(PharmacyOrder, { id: seg[2] || "" }), tabs: false };
         if (tail === "rx") return { title: "\u0631\u0648\u0634\u062A\u0627\u062A \u0627\u0644\u0641\u0631\u0639", back: "/pharmacy", node: /* @__PURE__ */ (0, import_jsx_runtime8.jsx)(PharmacyRx, {}), tabs: false };
         if (tail === "products") return { title: "\u0645\u062E\u0632\u0648\u0646 \u0627\u0644\u0641\u0631\u0639", back: "/pharmacy", node: /* @__PURE__ */ (0, import_jsx_runtime8.jsx)(PharmacyProducts, {}), tabs: false };
         if (tail === "chat") return { title: seg[2] ? "\u0645\u062D\u0627\u062F\u062B\u0629 \u0639\u0645\u064A\u0644" : "\u0634\u0627\u062A \u0627\u0644\u0641\u0631\u0639", back: seg[2] ? "/pharmacy/chat" : "/pharmacy", node: /* @__PURE__ */ (0, import_jsx_runtime8.jsx)(PharmacyChat, { owner: seg[2] }), tabs: false };

@@ -2,20 +2,40 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>صيدلية النور</title>
 <link rel="stylesheet" href="./main.css">
 <script>
   (function () {
-    var base = '/elnour-pharmacy';
-    var path = location.pathname.indexOf(base) === 0 ? location.pathname.slice(base.length) : location.pathname;
-    if (!path) path = '/';
+    var KNOWN = ['/Pharmacy', '/elnour-pharmacy'];
+    var path = location.pathname;
+    var prefix = '';
+    for (var i = 0; i < KNOWN.length; i += 1) {
+      if (path.indexOf(KNOWN[i]) === 0) { prefix = KNOWN[i]; break; }
+    }
+    var route = path.slice(prefix.length) || '/';
+    var params = new URLSearchParams(location.search);
+    var deep = params.get('p');
+    if (deep) route = decodeURIComponent(deep);
     window.instinctFile = {
-      initialRoute: path + location.search,
+      initialRoute: route + location.search,
       route: function (next) {
-        try { history.replaceState(null, '', base + next); } catch (e) {}
+        try { history.replaceState(null, '', prefix + next); } catch (e) {}
       }
     };
+    /* Nav links are built root-relative by the router, so rewrite them for the real base: a link
+       opened in a new tab then lands on the app instead of the domain root. */
+    function fix() {
+      var links = document.querySelectorAll('a[href^="/"]');
+      for (var j = 0; j < links.length; j += 1) {
+        var href = links[j].getAttribute('href');
+        if (href && href.indexOf(prefix + '/') !== 0) links[j].setAttribute('href', prefix + href);
+      }
+    }
+    if (prefix) {
+      document.addEventListener('DOMContentLoaded', fix);
+      new MutationObserver(fix).observe(document.documentElement, { childList: true, subtree: true });
+    }
   })();
 </script>
 </head>
