@@ -5,6 +5,19 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>صيدلية النور</title>
 <link rel="stylesheet" href="./main.css">
+<script>
+  (function () {
+    var base = '/elnour-pharmacy';
+    var path = location.pathname.indexOf(base) === 0 ? location.pathname.slice(base.length) : location.pathname;
+    if (!path) path = '/';
+    window.instinctFile = {
+      initialRoute: path + location.search,
+      route: function (next) {
+        try { history.replaceState(null, '', base + next); } catch (e) {}
+      }
+    };
+  })();
+</script>
 </head>
 <body>
 <div id="root"></div>
