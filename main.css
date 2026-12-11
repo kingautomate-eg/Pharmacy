@@ -1991,6 +1991,9 @@ body,
   .sn-page {
     margin: -24px;
   }
+  html.sn-web .sn-page {
+    margin: 0;
+  }
   .sn-app {
     min-height: 100vh;
     border-radius: 0;
