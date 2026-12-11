@@ -21,6 +21,11 @@ jobs:
           distribution: temurin
           java-version: '17'
       - uses: android-actions/setup-android@v3
+      - name: Assemble the web build
+        run: |
+          mkdir -p www
+          cp index.html main.css main.js www/
+          cp *.jpg www/ || true
       - name: Install Capacitor
         run: npm install --no-audit --no-fund
       - name: Add the Android platform
