@@ -1,0 +1,8 @@
+{
+  "appId": "com.elnour.pharmacy",
+  "appName": "\u0635\u064a\u062f\u0644\u064a\u0629 \u0627\u0644\u0646\u0648\u0631",
+  "webDir": "www",
+  "android": {
+    "allowMixedContent": false
+  }
+}
