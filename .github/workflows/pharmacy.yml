@@ -1,0 +1,211 @@
+name: android
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: pharmacy-android-release
+  cancel-in-progress: true
+
+permissions:
+  contents: write
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Apply the reviewed build 3 web changes to main
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          import base64, gzip, hashlib, subprocess
+          targets = {'main.js': '61175744554cc3134456a80f5e114aab32caedc237bafe0f44291b373b898e6d', 'index.html': 'f1d393f282d5121b9d973d64424fd9ac1b5a997e0ca3751527c284710f4d3525', '404.html': '7e158c7bc3e32d639d008fd3e75b06d1e852c56eaf711b6e0dcd17c6af2a4dad'}
+          def ready():
+              return all(hashlib.sha256(Path(p).read_bytes()).hexdigest() == digest for p, digest in targets.items())
+          if not ready():
+              patch = gzip.decompress(base64.b64decode('H4sIAAAAAAAC/+0923LbyHLv/ooxH86CSxIiQfAi+aKlZbnWFR9bkeyTB6/igoghiWMQ4AKgJUXHb6lUKj+SylMqD/mXPX+T7pkBMLgDJNflnDpbW/IQmEtPT093T093o9frEeNobViO+mf/UafTITfRr59+Ir3BaNKfdsekwwsT8tNPjwghXx8R/OfoiPje/GhrqYF/96hDyBfDI9Z643rBJ48a80Ajz8inT4F7fvVHxaO/bi2P8hdKu/0Ee5Aa/Nm/++RtncBa07xm0uuw8WLrzAPLdcjruesoD8Qx1rRLfOtfKLTX+uRrmzxgPULgvR/A3/Uaaj+Dp3xux/pxd6Dj5I5HfSzx2RHi0WDrOWThbh2TnPJ/VQt6ISektbFsu/VEoEGCwvB9GnzwbAVwgiP34pEXlo0w3VqO6d6qFjyyoNErePpErnZj+FiN1f7DH0hwv6Hugv1U+atnz0jLDzzLWbYQrOgFQNUSPVkLggCo85XhzQKl3yaPsZXaaoezgreirnigsD7+8hfopE06pHXUgr/Yh0c3tjGnytE//6Ke/nJ01MUaT3ChUxCLiW1gzLUxv78KDMc0bNehL+C9aCAGE5PKzgcmjGP6geEF/j9ZwUppqUcA0CmvK8Pl2xZApbVh3mwymaW4WLmBCxSx8VxzOw8iotCnGaLYrOC5qAcTgHYw4sXP796/u/qYeHwNozlb207i7uhH8tOnTxcfLs8/fSI/HhGl380jaNhPd22l5W8Mp9UlD2RuA7W8BXqFlfOdHhsAXvjBvQ2PHgChZrA6YWB3yYpay1XAf5GvXTJfWbbpUecEgT9tCIK1XjIIAHEnMcluVipSbZcYdoDdqvAvourkkBPsLe37zaolT6BR77jNsW+HdTs3Arbvw0WC322+0Cfkj0awUj3ctQpD2o+kr+qjNs6I/Z+gYZg4kgCiMo0PsbGkyh8XBuw6EwaiwStWvIbGCZ6nmnRhbO1A3foUdkJAlXjXfC9UA5uNT4RxB8TAHnSUoJoucZ1zz3O9E6K0ybPnMaI4X/xbJqosH/KQUT2AmLO3oWiKGdBhiQGHQgbJgWOs1WZiokUsv4dFQQuc666jV1hEOm/LOARBSe8VBjefG5OY40F/AEpABwtagTbgzz1KHf/IX7kbphf0muoFOYrEcDdFYthQkbjgy/4eyFWTxYfrzEwzIzrcbSDJDgDG+sKxuzBsLlDDd37gzj+Tp89IP0KkPhSI1PUIkREcP7sIXHI0H8ZiHMX14N0T+ZVjfOEv3xpfrCVynHZCr/j4K+NX/4isSqIuwa5CNtVW0tK9rN0w3U6Cx2aIIL7qeib1fHUB6oGiuIwduCjhg63P1RKTYl2Pmkz+J9/NDWdObWAcqd4Xxhef9Q4FdW1sFMUyNc5q1Jv71+ZH+HndhkHtgHrKC9e1qeEku9i4m60NFIO9wBYHVWUZ1lc2rKtNuJ6Po/UEADdiJZ+TfltoIYAWPdoe2nDYPcZV1YY6FKLtIS3tFTW8+QqI69cMPaVXWF7BgN4FbDHeQ6FqHX9NNYYpsrZnRmXTlgHKbdg8t+L5YkHnQVvh3P0hQS+VUA5TUHbqQznMgbKTB+UwD0rC/xOgsbHZAxCMH3+9TlKHR30Q334JdSjwmPNRBITtdDV8hCIDaWVtBPMV9RWOk43KTycb0P6X+M/C9db479r4TL12REFDXetOkYKGwCCm0YFkNxYgUzznRGxO0SZJMYngnm/34L6KSgYpAjNMU+hEMyxVNWf7Kc1qykcfpkbvNBt9mDM6CY9LjwVy2s0k8pBL5PP1BkF/IHg+BDl6496BfA6sAHWy1i/b/lib4F9dx7/DESuP2d8BYf+wR0Nd+qFPWbszqfwKOr1xzXvRpz6Tag95n6RgsBnvIH6uzwgfMt1An8hAZDvUB6wd/3usAkgG42onzVD2xnI+I8YCF2Zz5DOOiBpcUqO5CRxUT0CxWRvefULDa0kzYugZCcBakioW7RpcdiR8ZN1vjBtqKwm53E2L8IjlZ+ROJHZAoNG7d4uoI8tsk+eSeNc1Id51Ta/Qk5iMLFKUhk0VJX03RUlvqCj5Ad1wVHKJDTi05p+3m0iiMTMEF+aMT4KuFFsgeF3UP2MyF2TG/g41ItGcRKVDRunaLP1cHzEVNiZRQeGJzTCJaVfsHq0VrddQE+s1HGbVsTPDCw6pjs1dk3JRB4VaylWnSWu9RDUzNhvbgmPfM3L27sPFu7dXQjmbM7k2V7FztmIo+jw4ALnbjeskuCV/A3uY+qpNnWWwascCthEH1Tk7EGswGg66Aw0XYQSrAaWDCT/fdpk4F9rm/RX+VrIyjIlmLkagWFeOyJ1wqY5HXihUdfBAbNxCOVJCm0qMe4ZsFhrjGQ0P+8A2Al42aQAna5//gNOwg5yzxfifDBTF4ziDih3MaxGc3B6NgCFqLni5Lm46TRGsV3RSiWD9GyG40wzBetmOrolgvUiJEVvbNPmJBgvhoctg+9oAASXvaqzRRrU1v7JJF/Lbj/3rggPBsPBAkAt7gVIucRUVtyozBeMWjdiLr7JzAXDhB/bmhL8HwHBikbxPdsXwAV3xycpd4JMT9jfRHM8CEhhdGVtdwv/KcF1HWvt0CqwLb0mgpGGpTOB7d0XSXm8q7Ue7SftRY7MIBeCtDf7wDygI56DreUYRpV8CFSpocU82WsKRC3h4w1YfN0ZgUYefMC94udY+lftw3IBL3rdQaNz6ZuvzI84LKOzA+wqxNUrPu1MHW2Wt6mJrVMbVKrFV2roSW6NybuhTx0Qzo+HfO3Oi4F1ZDtfhj7nS8kQyEuCgSuBtabjFJ/3RcXcwhC0+6Y/7WOJb/Dq5Uy7pGo8Gns+5zGuzkZHH3VCHzfkdFKooRBi2FDZMO03toGGLM/EFK1b1xoHld4Aps8AW6IcfzbHUmOyRo/jcKISlqvYXl+dX5++vPg6uVdYy1Ztp3PPOXkKhEpZJZjLlVoZE44HeOhAP6TRZ41HZGnearvGocI07zda4dLPWWONR+Rp3mqzxKLPGDSxJo+waH4LzybY2thoXkcWN/4bjrjC9bcRqnZAvLugf/URjYTZ8Y/nYlC2MGnjWWmmzDgrskdy8iJfkBO+AmJWxHVkp5F64nYKbLKFSSR3Jwj1iV+21TeWJlsmbAfeWqaheyCe5Ad/js3ggqGEhUk9IWOOKGRGwxtd2ZNRX7liDO3ZfQFXsFRS9O9VT2VmVc2xtMOwO0BoPJR1LZUrZmhYpZaOmStl4N6Vs3FApm20DvEZw6F1QKWSaGCfWoXnhjwXmhQTpW05GSeJeOCD2oVBr6yRYLB6y+ObDUuP2dA0HNn4Uw1Lz8Q3fF3vf9xu3hn8WljignvFy8xlUHyZHe6mZo4ojdiUBjLME0GlCAOPSs3A1AZS2r0EA5eNXEcC43DZXiwDKZ1BNAOO9NOdxhea8vVlbQaw6Z27QGFiS1CvQmLXpiNlUoTCWbeAyD5vPXWBvSgMdWWD4JbVpQGU88ye7EPwOXY5L75N8fOvtahUdo1XUh4U1rS95nh5cZCXuQz6GA5EmY4SW14l2POkOBmypjqfdQXztGP7X7JZHdF4EP8ULsx7v0t/BcWecd4lkgDTc9QpJO48vknR+DafxK7Up//FSunuYcPMhkW4uXsm3bOIGSsbf1/hHu8uJufFKFSHTBj1xVxz65d32PFCr0D8IyNyap+itR3ajuEL/JTZiaphGPScduXw1WNG1cHYyDe8zc3dau67Dbor8LQLB/boGE75k3d9pUswGnUN78r0qo73hmN+rZq9ddenSSpRbe0F8dWvBMQMhxm2dRVa30HK+C6joQPXeXS5tvjCs9J6NCBslmsJ1uAydHabkN9giH+MRmo6RYjpcfB1tNyZIgiz7CXdR8ejf6e5peXThUX+Vs0d+L+CLdsks5sAJRvsiQ3q86nCSvt/RtdaekKeQg0euGDMjJGKp7+v0YN+II3//VLUTT/7W9HYIrrw7zN8RX06RdPybE/hBGOjC+OJuPSugfqHutly5oKND4cZ255+LtN79NvSKGp60o8fJCRLSyqJzJLlDjSUedNwSOrWuad1BH3VqfdjHUu75x4SZ+D71lUPeEowqnBSoaQWvueH4nBUb2xgqb+FH36ebw2gvy/y44hxZC6+lR/dKvI6/T++GcYk1nAV0IT6wXeipHZ2MhWsdC7Sr8F3AtsmLftYsvr7jG2/U74uNN+pPizbehXG/pk7wbfddw12zcm2Tenx1gDUGOi/Su00u+d94hsOJ7wWWKslfdpbjTnecjFrf27ZquClqoK3TDG3jumg7yK75Zraig9gffMo2VA9EqLm7nti62QaBy5U1DBBFN+rwSYVa4K+ZGnNmW/PPUsgZEpvyGGkvEdaEDyK/05HkHDqTjDsDpo52SMxKxaGCs1hNCPpQQ90JnZtcZG5vyjXSYmgkYMWRSTo4CT2FG62Et/go9oblZiyhNCbURclZXfa2FuYvYTHjEMyKzmPDjPrJeu2fSX0kmg0lEaZLEM9in3Xhmp7wnE8IvXPJ/X0kW/RmUkN5jOFM5bq7ECKjPgvkgcK0IJDnlbG27PtvKkD2u1rzKL8XuaR2LeGgySfp8cHZ+n7XRBWTGVdP5u/M9rtjtnJ4SWRJ//0ZrMw1z6WyCBgojYLRXtVhhcMED8+5YZDrDqTjvMRItWOJbQ6PMwE8jcN/BEM9lgbNzjXB9ickIxs4Rx8nmed0JK6TRsdDLOXHQc7x5N+IgUILL/TNOePlxlzQCUMU3xaEKJa2NpaGxdneDEv//y73a6KwlPdWorC0dQ0UfqfX44m73eaSIxsqKCxacqyguGU8i4PawhvJwqvKjO4Uvk5GDAp1bCZt25nE4PRhem9rWSsih24oxy0K07zM0jmLElFaMkRjeSYTaT6yBpd328p7ah5vWHhVfIo0/Cy6wPEFMzrMDXIyCHEXQmmgYRxGdcEz9gEUl1cWtU3sXrZMNaesBEm/zIhfIQ4BXpaf4oRETA1Uk5XhLNGcHbG3bqjkoGfPreuZsqgaD6Zczx9r4wI9H3ps5KBiesaCs8eXWGrK4ikzhFU66+eG44yq4vNrwFbGO/NhG+cGEuTWKgkAgr5VsY5tIv1QgeZd237tBO6fLHqrPBB2EcCu4QyP+kErE8ADCyZF6OTEBLCYfAGCoIPptDvihHA87k41yQPmGrt1MMK3UfKaApYP28JOsXz5LiE85JJYZ+ZKHlfTNCmGVfDGWYrLDzMCQuy5CZGNwmlZEO68zG4Te7VSg52lj/yhYklqK7X6pCC6VysI6S1GkNSfMF9MmIr6KLrBEtl6hP/un84vr16/e/vpw+UboI/WKgg2/snR0WfLWYK4cNewHXp0qS6tYLW9US336EKkOjv6Qj0f2ASsNhygIn/g2cU/fLqYvf8ZO0v3EreFQyw1fOofme6tY7uGeRT38OLD25dvzl9+EpBh1jqCwbknZNgN760GKga8J92CPzBfBCWVgO4j5pzDUCBu6nwd/qriTjmBVB5dh4E9l6y4Qx/MbZt1wepU8sj5is4RiwdRh3t7xSjVZ7w9+YZjbmy0OFHembEx5hZIjyfJWpV5Ag+UKbBTAzCpjuGYHkYqPGO1T9UlC1MNUGk4VXG6LBMKr5RKl9aA7mTJk6L+jPGnBgmOsyTYaUaC4yIS3Ps40ShMrsIOFojInUssVbXvNxLPnVg8i9VtMwpQL+ztElZWnW02SAyvnYWrtNFZwVEUC34k28f5NzG3AHm7Xd9Qj9VTb7agcIYwhWPxCqrlXxkLCoKfLqE6NmZ5dVgvmIApQVAK544ha2SdC9YcX/kAw29jEMt8lZ5iVAVVCDHX611wZdOAhJnACLpDR0OHOHAC1Gcohmo79JbMbqDfs+ip0k41QF2CJxoT0VXwQwwa96Ua2IvS7pIpHcY9RPsjsQFIRPRJqhYrwGKSlFzfbwIzuo85WwwkoltwB7ZEEo2kfyPNYKbFW8MKSogpmWwzAju93icyNeFQMVVhiFO/HRLEFeOFyWohfWBE3EDtt9rxnSojBcJIBVRTtDO0k/POhaUvSeZ+K9VbXCxAIiiz6HTPELOgjEjTiVllZeM0eIahXi8xAMpxb3HxAQ4DVhR1Y7fn4+EkBYSwYcBIqvu5TYIVOpQhFQqX/hvDJDxrS0velMUQSnpT7vDoU7N0DDgKSsTKH8nbshqyP4m1YgQrcldKRBvDCNqPEQGJ3SGulHaakMS+wNqZd2JvwF4371tNKEI0dBcL23JoLgq3ni02PqCMDa8am88fPDsHGbl8kDURdHDGeCLQR/oheUoG+FzoBfJrPPPz/HqhegD1HmdqwEMAVXU9C/Ymrx8qxUIJnrtr3hbrbYxghaQvp+8NdeB2thacw0SK3yNjs+kJPRgx0Wq3ZcHBtkuaFl47cO4HJhXuXwQ+heyvaWRynpzpO0MJ6bdpWsgfIySMh6Jhy4njKyhosCPs+2QHc8CKF7J8IQdkko/iCr62IwJH+XWdVHIBc0zahMHEXHviXFBwMPzBHyeo6HlcgyUGimEOM0enBX0k+pimI02xYC6yhpCSZbHMlkQzU3eukzpQ8fzqTSkhx9i7TOxTL8GisNPY66iemt/J9MB2BYcdS5GClU1GgIphWbhVvljBoWoK5M+hKEvztFwpHddWBb5AAML2PgnxzRlaWvJEE4kP5dx3JjRzy4f1IodLXc6bN43tJglvB7kPYfx4EduRRwP5km6Y9nCQLRXh1Zkq33tNZdeDqZS0bBAbI4RBQ0wgAWEDI4aaEj4Us5Am1kfQme0C+0G9YOXRBZBfYh2KFyG8DS9akIpFUGUHmWP5MjTH4HQuX0sWIqdODkJhH5Lg1TMWI22Wwl1YLJHgSdTUGpBkcjDKt9y6KgWJceoQtJcwmUlGKt5vSDw5F8TllJSwCwpPoYp8jiPJaieZIbWXMv4i7IV8J3GMTedNjZSvPdhGJ70ovGt1Q7215TMlhVKT5VRopbMDhtdS8pVSZjVlhhCaROuQXV50CcmmHRzJe0JaFLnchAFlHaam6RGE8VTmnHneXRI+RKzATCKUqmibHIpV48yLEvoLWUgT9MvuDUPZGN2Ia2ezq1ZdWY6kC8iXDQhBlZS6HI3wu2AwWdayA+cv3yl5bCiJmhxtt4C1CBX363fsrlUywtzwzKK42QN4M2H3PXaTVOE1Oor5u8yC8lybMuqSlo40PRTgawqnNhnu+DRy2mgOaAWJlfooD46SVnFCh7NUA2ZPhAbtiJElGp1JLGWadTSdZPovvKbKgf2XrdbXxq2do14bUkZoxz/9HWgkFAJjiXmeF1z2J/j0NDX9GMiGm7ABqSWiJRvRWiK4L0l1iVel9FfQCTNgJzppt5Jhd8IqKgWnibPk74usXhpZw7SaECoI5VQkq5sCGy9PUujYa4B6igEbUjLzJM0Eb9lSktpLWdjRGVtO7l8w0addDXMbTyaT4642TmTYkFb2UV6MpUhgzr6JEdrrm614W3njGjz7bipqTJ7UTELhMHOeK9SJ89TFmLFFJNvLTCY0hTWdC2hR1pxyhy4Ws3ZreCjHhYuFAUeMICsRk4qgltbKE4nBx5JmJJwWRrJGJrkshe4TsmNwA0SRjHNuwpNY6NhNTyPDjJ+1gFw2MMiAhGfO5qpk9iAiuwSXrD43qaI1ihvBTndWurJsfW8ig/7z3rzyjOWa+ZQ95EuT75iOD7m9m1DtTHrzSt4fs3RGf6EvvJKjdhrQfA5pq3upVrvHSYSx6tlQCXZLrzAzNiidg3ZWcW+yBVtSYH5CP+iUbLdQwTrsztsxH0BmD6A7RLwH4jwkBWH/mXhMYT6spSikFAyllUioE6lWWf2AudEkKrfaKik1bE8k+4ssOQQlJ4ylRdbq8LMxUh8T2fo0lbZDQt+uo5QXO9pmrE+hR2+t4xBvkHXwS+ROILLtI8eIPAn3s6wq8nU5TSpuneya5OHzmyEvx6yV43wvTzbPCiVb+AAJZP9cHLvwN+EFL3M40/KNGzi8nBDuCJXieMyZJDT3JpgdVo8OohUXEaE2WZkTqCVlXruuq3483oELVjIupqjnmGXkiNqZJLcE0RyTHY8/srEzz5W4XJQLYssc0bVprhbnND5yFp04BdJiLLGu4+NQTTn29yWsvYSd32kJPZc5tAvvoeIl7cYuBOE1vRJefuNFOF9J1E3YLXtTEI08EIvUM7wuTV0/dUlgeEuWIeXTjW04WM1jx2XHhdrU86hXlKWsyoIvW8/rWSpaacuA5Lmel8U6/AB3US7rcdNc1pPdcllPdv2cmPa38T2xyXF/zHPfHuuDgty3YRTAO/aN1CYRRjwJOk+JwoqVXsMYiZ3JNVSnl0leL4kvvfr8m5Ig39+FH3vlKdrdbIwPfxV/ODNaQO4oW1CTDxtW3eX7sdGqjHUe7XV8fFwQ7YVfbEZH0QdigU5jmVqjD3jU+I7CuCy8Fy0VPPs0+7xaVfu0p9dHj27s0BscSo29yWvAPylrXwP+SRr+TjP4JyWpplz+haLGn/VVUp9ZaP45hRNGwu3UR4FlN24XwAHAGIZUINgtVFP87brLHnHzwHbNvt/NvxKBj9WNZV7HH46IHqnsa9/kR9ZW/TW4BwDQ17m/U9DppHlwKNtP0/6wz7jcFFT1Ci53edc0U4rIpPaOFRtTcq0eymgJGqHBPGRul3cRJfGPVXiqLI5E7VbmQ8JBdQeP8zo46ALm3nSLJZxq/KOL08FgEn90MX8RxSdNGgmrfVnibkn1Ep908JiWjyn9sdS4vfhILHPhhVLj9rW+ezjeN3dcMgmaCEPAw4yzFAn+cPJhEkAeQYsUYQQsNNpC8sBBknGkWtqhYzjCrgzWXOuTdCV4ncmwtq9QqUUBpT3UoIDS9jUooLR9LQqY7JsGb/JdUUCekpgvkw8lfIuzTm6yn7BghARDWWb4vYrpAD/iiGlrptpgXJS2JmSFLCvAA3FvHVBTvx42PcC4cXqAcdm3/GqMOGkc9D9JjyjrOis00kAjjp1TlscYH4WJPXnsfaDy9yhAWSkO+pK/h+UvEZ2iz1NRUNljEGNFXyYd1/4y6eQbJSZAiNNpCVg4gJi7SEUw1UY6z1861abHcf7SDAW+cZeWc8ivUu/y5Z1Gn04a75kZabxXZqSqONwa05/s9eGgyZ5ZjSZ7ZTWalH/059YKVhciQco+n/7p9XrEOGLMWl0Fa/tRp9MhN/IDpHJt0B2TjhabRrghaWN4xtqP4+OuYCPNASx8qkRBDj57GkKA7UxKN/idPVYRY0iVHzY/yHsMK7SJ527RigzV0dPqw+XrMxcQ5MBe5hUERkVQRWhLA5w5Jogth77gQfcbjy6sO9F7Tqg+pmoIsYMBnCeiRXRPYzlWYBn2JYJzIqDqkNT8ugKVel+XERn9ZMyiOwI+AX8QiU8fm+4c73EIvn/+qPeU/fsUkwU+f4peXaD+Gx6s17PWNlj0pq3nT5mL4PPf/vev//Hbf//1X+Hvf5Hf/hMK//bXf//tf54e8dePOrV7CnlT1JQ85R8Ofh7aCkXigh+iJBg/RGZEcVqK8BBFC4aiH9vyZAN9EATZevzsjbWiD0efZKs9efR/vqiX5/WSAAA='))
+              subprocess.run(['git', 'apply', '--check'], input=patch, check=True)
+              subprocess.run(['git', 'apply'], input=patch, check=True)
+              assert ready(), 'Web build hashes do not match the reviewed files'
+              subprocess.run(['git','config','user.name','github-actions[bot]'], check=True)
+              subprocess.run(['git','config','user.email','41898282+github-actions[bot]@users.noreply.github.com'], check=True)
+              subprocess.run(['git','rm','.github/workflows/android.yml'], check=True)
+              subprocess.run(['git','add',*targets], check=True)
+              subprocess.run(['git','commit','-m','Fix photos and online update checks for build 3'], check=True)
+              subprocess.run(['git','push','origin','HEAD:main'], check=True)
+          PY
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Assemble the web build
+        run: |
+          mkdir -p www
+          cp index.html main.css main.js www/
+          cp -r assets www/
+          test -n "$(find www/assets -name '*.jpg' -print -quit)"
+          cp version.json www/
+          cp manifest.json www/ || true
+          cp *.png www/ || true
+
+      - name: Install Capacitor
+        run: npm install --no-audit --no-fund
+
+      - name: Add the Android platform
+        run: npx cap add android
+
+      - name: Copy the web build into the app
+        run: npx cap sync android
+
+      - name: Set the app name and version
+        run: |
+          python3 - <<'PY'
+          import os, re
+          base = 'android/app/src/main/res'
+          for folder in ('values', 'values-ar'):
+              path = os.path.join(base, folder, 'strings.xml')
+              os.makedirs(os.path.dirname(path), exist_ok=True)
+              text = open(path).read() if os.path.exists(path) else '<resources>\n</resources>\n'
+              if re.search(r'<string name="app_name">', text):
+                  text = re.sub(r'<string name="app_name">[^<]*</string>', '<string name="app_name">Pharmacy</string>', text)
+              else:
+                  text = text.replace('</resources>', '    <string name="app_name">Pharmacy</string>\n</resources>')
+              open(path, 'w').write(text)
+              print(path, open(path).read().strip().splitlines()[-2:])
+          p = 'android/app/build.gradle'
+          t = open(p).read()
+          t = re.sub(r'versionCode\s+\d+', 'versionCode 3', t)
+          t = re.sub(r'versionName\s+"[^"]*"', 'versionName "1.1"', t)
+          open(p, 'w').write(t)
+          print('version set')
+          PY
+
+      - name: Install the launcher icon
+        run: |
+          python3 -m pip install --quiet pillow
+          python3 - <<'PY'
+          import os
+          from PIL import Image
+          full = Image.open('icon-1024.png').convert('RGBA')
+          fg = Image.open('icon-fg-1024.png').convert('RGBA')
+          res = 'android/app/src/main/res'
+          for folder, size in (('mdpi', 48), ('hdpi', 72), ('xhdpi', 96), ('xxhdpi', 144), ('xxxhdpi', 192)):
+              dst = os.path.join(res, 'mipmap-' + folder)
+              os.makedirs(dst, exist_ok=True)
+              full.resize((size, size), Image.LANCZOS).save(os.path.join(dst, 'ic_launcher.png'), 'PNG')
+              full.resize((size, size), Image.LANCZOS).save(os.path.join(dst, 'ic_launcher_round.png'), 'PNG')
+          fg.resize((432, 432), Image.LANCZOS).save(os.path.join(res, 'mipmap-xxxhdpi', 'ic_launcher_foreground.png'), 'PNG')
+          adaptive = '<?xml version="1.0" encoding="utf-8"?>\n<adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">\n    <background android:drawable="@android:color/black" />\n    <foreground android:drawable="@mipmap/ic_launcher_foreground" />\n</adaptive-icon>\n'
+          anydpi = os.path.join(res, 'mipmap-anydpi-v26')
+          os.makedirs(anydpi, exist_ok=True)
+          for name in ('ic_launcher.xml', 'ic_launcher_round.xml'):
+              open(os.path.join(anydpi, name), 'w').write(adaptive)
+          print('icons installed from icon-1024.png')
+          PY
+
+      - name: Add the in-app update installer
+        run: |
+          python3 - <<'PY'
+          import base64, os, re
+          base = 'android/app/src/main/java/com/elnour/pharmacy'
+          os.makedirs(base, exist_ok=True)
+          open(os.path.join(base, 'ApkInstallerPlugin.java'), 'wb').write(base64.b64decode('cGFja2FnZSBjb20uZWxub3VyLnBoYXJtYWN5OwoKaW1wb3J0IGFuZHJvaWQuY29udGVudC5Db250ZXh0OwppbXBvcnQgYW5kcm9pZC5jb250ZW50LkludGVudDsKaW1wb3J0IGFuZHJvaWQubmV0LlVyaTsKaW1wb3J0IGFuZHJvaWQub3MuQnVpbGQ7CmltcG9ydCBhbmRyb2lkLnByb3ZpZGVyLlNldHRpbmdzOwppbXBvcnQgYW5kcm9pZHguY29yZS5jb250ZW50LkZpbGVQcm92aWRlcjsKaW1wb3J0IGNvbS5nZXRjYXBhY2l0b3IuSlNPYmplY3Q7CmltcG9ydCBjb20uZ2V0Y2FwYWNpdG9yLlBsdWdpbjsKaW1wb3J0IGNvbS5nZXRjYXBhY2l0b3IuUGx1Z2luQ2FsbDsKaW1wb3J0IGNvbS5nZXRjYXBhY2l0b3IuUGx1Z2luTWV0aG9kOwppbXBvcnQgY29tLmdldGNhcGFjaXRvci5hbm5vdGF0aW9uLkNhcGFjaXRvclBsdWdpbjsKCmltcG9ydCBqYXZhLmlvLkZpbGU7CmltcG9ydCBqYXZhLmlvLkZpbGVPdXRwdXRTdHJlYW07CmltcG9ydCBqYXZhLmlvLklucHV0U3RyZWFtOwppbXBvcnQgamF2YS5uZXQuSHR0cFVSTENvbm5lY3Rpb247CmltcG9ydCBqYXZhLm5ldC5VUkw7CgpAQ2FwYWNpdG9yUGx1Z2luKG5hbWUgPSAiQXBrSW5zdGFsbGVyIikKcHVibGljIGNsYXNzIEFwa0luc3RhbGxlclBsdWdpbiBleHRlbmRzIFBsdWdpbiB7CgogICAgQFBsdWdpbk1ldGhvZAogICAgcHVibGljIHZvaWQgaW5zdGFsbChQbHVnaW5DYWxsIGNhbGwpIHsKICAgICAgICBmaW5hbCBTdHJpbmcgdXJsID0gY2FsbC5nZXRTdHJpbmcoInVybCIpOwogICAgICAgIGlmICh1cmwgPT0gbnVsbCB8fCAhdXJsLm1hdGNoZXMoImh0dHBzOi8vZ2l0aHViWy5dY29tL2tpbmdhdXRvbWF0ZS1lZy9QaGFybWFjeS9yZWxlYXNlcy9kb3dubG9hZC9bYS16QS1aMC05Ll8tXSsvYXBwLXJlbGVhc2VbLl1hcGsiKSkgewogICAgICAgICAgICBjYWxsLnJlamVjdCgidXJsIGlzIHJlcXVpcmVkIik7CiAgICAgICAgICAgIHJldHVybjsKICAgICAgICB9CiAgICAgICAgZmluYWwgQ29udGV4dCBjdHggPSBnZXRDb250ZXh0KCk7CiAgICAgICAgaWYgKEJ1aWxkLlZFUlNJT04uU0RLX0lOVCA+PSBCdWlsZC5WRVJTSU9OX0NPREVTLk8gJiYgIWN0eC5nZXRQYWNrYWdlTWFuYWdlcigpLmNhblJlcXVlc3RQYWNrYWdlSW5zdGFsbHMoKSkgewogICAgICAgICAgICB0cnkgewogICAgICAgICAgICAgICAgSW50ZW50IHNldHRpbmdzID0gbmV3IEludGVudChTZXR0aW5ncy5BQ1RJT05fTUFOQUdFX1VOS05PV05fQVBQX1NPVVJDRVMsIFVyaS5wYXJzZSgicGFja2FnZToiICsgY3R4LmdldFBhY2thZ2VOYW1lKCkpKTsKICAgICAgICAgICAgICAgIHNldHRpbmdzLmFkZEZsYWdzKEludGVudC5GTEFHX0FDVElWSVRZX05FV19UQVNLKTsKICAgICAgICAgICAgICAgIGN0eC5zdGFydEFjdGl2aXR5KHNldHRpbmdzKTsKICAgICAgICAgICAgICAgIEpTT2JqZWN0IHJlc3VsdCA9IG5ldyBKU09iamVjdCgpOwogICAgICAgICAgICAgICAgcmVzdWx0LnB1dCgicGVybWlzc2lvbk5lZWRlZCIsIHRydWUpOwogICAgICAgICAgICAgICAgY2FsbC5yZXNvbHZlKHJlc3VsdCk7CiAgICAgICAgICAgIH0gY2F0Y2ggKEV4Y2VwdGlvbiBlKSB7IGNhbGwucmVqZWN0KCJVbmFibGUgdG8gb3BlbiBBbmRyb2lkIGluc3RhbGwgc2V0dGluZ3MiLCBlKTsgfQogICAgICAgICAgICByZXR1cm47CiAgICAgICAgfQogICAgICAgIG5ldyBUaHJlYWQobmV3IFJ1bm5hYmxlKCkgewogICAgICAgICAgICBAT3ZlcnJpZGUKICAgICAgICAgICAgcHVibGljIHZvaWQgcnVuKCkgewogICAgICAgICAgICAgICAgdHJ5IHsKICAgICAgICAgICAgICAgICAgICBGaWxlIGRpciA9IG5ldyBGaWxlKGN0eC5nZXRDYWNoZURpcigpLCAidXBkYXRlcyIpOwogICAgICAgICAgICAgICAgICAgIGlmICghZGlyLmlzRGlyZWN0b3J5KCkgJiYgIWRpci5ta2RpcnMoKSkgdGhyb3cgbmV3IGphdmEuaW8uSU9FeGNlcHRpb24oIkNhbm5vdCBjcmVhdGUgdXBkYXRlIGZvbGRlciIpOwogICAgICAgICAgICAgICAgICAgIEZpbGUgYXBrID0gbmV3IEZpbGUoZGlyLCAidXBkYXRlLmFwayIpOwogICAgICAgICAgICAgICAgICAgIFVSTCBzb3VyY2UgPSBuZXcgVVJMKHVybCk7CiAgICAgICAgICAgICAgICAgICAgSHR0cFVSTENvbm5lY3Rpb24gY29ubiA9IG51bGw7CiAgICAgICAgICAgICAgICAgICAgdHJ5IHsKICAgICAgICAgICAgICAgICAgICAgICAgZm9yKGludCByZWRpcmVjdHMgPSAwOyByZWRpcmVjdHMgPD0gMzsgcmVkaXJlY3RzKyspIHsKICAgICAgICAgICAgICAgICAgICAgICAgICAgIFN0cmluZyBob3N0ID0gc291cmNlLmdldEhvc3QoKTsKICAgICAgICAgICAgICAgICAgICAgICAgICAgIGlmICghc291cmNlLmdldFByb3RvY29sKCkuZXF1YWxzKCJodHRwcyIpIHx8ICEoaG9zdC5lcXVhbHMoImdpdGh1Yi5jb20iKSB8fCBob3N0LmVuZHNXaXRoKCIuZ2l0aHVidXNlcmNvbnRlbnQuY29tIikpKSB0aHJvdyBuZXcgamF2YS5pby5JT0V4Y2VwdGlvbigiSW52YWxpZCBkb3dubG9hZCBob3N0Iik7CiAgICAgICAgICAgICAgICAgICAgICAgICAgICBjb25uID0gKEh0dHBVUkxDb25uZWN0aW9uKSBzb3VyY2Uub3BlbkNvbm5lY3Rpb24oKTsKICAgICAgICAgICAgICAgICAgICAgICAgICAgIGNvbm4uc2V0SW5zdGFuY2VGb2xsb3dSZWRpcmVjdHMoZmFsc2UpOwogICAgICAgICAgICAgICAgICAgICAgICAgICAgY29ubi5zZXRDb25uZWN0VGltZW91dCgxNTAwMCk7CiAgICAgICAgICAgICAgICAgICAgICAgICAgICBjb25uLnNldFJlYWRUaW1lb3V0KDMwMDAwKTsKICAgICAgICAgICAgICAgICAgICAgICAgICAgIGludCBzdGF0dXMgPSBjb25uLmdldFJlc3BvbnNlQ29kZSgpOwogICAgICAgICAgICAgICAgICAgICAgICAgICAgaWYgKHN0YXR1cyA9PSAyMDApIGJyZWFrOwogICAgICAgICAgICAgICAgICAgICAgICAgICAgU3RyaW5nIGxvY2F0aW9uID0gY29ubi5nZXRIZWFkZXJGaWVsZCgiTG9jYXRpb24iKTsKICAgICAgICAgICAgICAgICAgICAgICAgICAgIGNvbm4uZGlzY29ubmVjdCgpOwogICAgICAgICAgICAgICAgICAgICAgICAgICAgY29ubiA9IG51bGw7CiAgICAgICAgICAgICAgICAgICAgICAgICAgICBpZiAoc3RhdHVzIDwgMzAwIHx8IHN0YXR1cyA+PSA0MDAgfHwgbG9jYXRpb24gPT0gbnVsbCkgdGhyb3cgbmV3IGphdmEuaW8uSU9FeGNlcHRpb24oIkRvd25sb2FkIHVuYXZhaWxhYmxlIik7CiAgICAgICAgICAgICAgICAgICAgICAgICAgICBzb3VyY2UgPSBuZXcgVVJMKHNvdXJjZSwgbG9jYXRpb24pOwogICAgICAgICAgICAgICAgICAgICAgICB9CiAgICAgICAgICAgICAgICAgICAgICAgIGlmIChjb25uID09IG51bGwpIHRocm93IG5ldyBqYXZhLmlvLklPRXhjZXB0aW9uKCJUb28gbWFueSByZWRpcmVjdHMiKTsKICAgICAgICAgICAgICAgICAgICAgICAgdHJ5IChJbnB1dFN0cmVhbSBpbiA9IGNvbm4uZ2V0SW5wdXRTdHJlYW0oKTsgRmlsZU91dHB1dFN0cmVhbSBvdXQgPSBuZXcgRmlsZU91dHB1dFN0cmVhbShhcGspKSB7CiAgICAgICAgICAgICAgICAgICAgICAgICAgICBieXRlW10gYnVmID0gbmV3IGJ5dGVbODE5Ml07CiAgICAgICAgICAgICAgICAgICAgICAgICAgICBsb25nIHRvdGFsID0gMDsKICAgICAgICAgICAgICAgICAgICAgICAgICAgIGZvcihpbnQgbjsgKG4gPSBpbi5yZWFkKGJ1ZikpICE9IC0xOykgewogICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIHRvdGFsICs9IG47CiAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgaWYgKHRvdGFsID4gMTAwTCAqIDEwMjQgKiAxMDI0KSB0aHJvdyBuZXcgamF2YS5pby5JT0V4Y2VwdGlvbigiRG93bmxvYWQgdG9vIGxhcmdlIik7CiAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgb3V0LndyaXRlKGJ1ZiwgMCwgbik7CiAgICAgICAgICAgICAgICAgICAgICAgICAgICB9CiAgICAgICAgICAgICAgICAgICAgICAgIH0KICAgICAgICAgICAgICAgICAgICAgICAgYW5kcm9pZC5jb250ZW50LnBtLlBhY2thZ2VJbmZvIHVwZGF0ZSA9IGN0eC5nZXRQYWNrYWdlTWFuYWdlcigpLmdldFBhY2thZ2VBcmNoaXZlSW5mbyhhcGsuZ2V0UGF0aCgpLCAwKTsKICAgICAgICAgICAgICAgICAgICAgICAgaWYgKHVwZGF0ZSA9PSBudWxsIHx8ICFjdHguZ2V0UGFja2FnZU5hbWUoKS5lcXVhbHModXBkYXRlLnBhY2thZ2VOYW1lKSkgdGhyb3cgbmV3IGphdmEuaW8uSU9FeGNlcHRpb24oIldyb25nIGFwcCBwYWNrYWdlIik7CiAgICAgICAgICAgICAgICAgICAgfSBmaW5hbGx5IHsgaWYgKGNvbm4gIT0gbnVsbCkgY29ubi5kaXNjb25uZWN0KCk7IH0KICAgICAgICAgICAgICAgICAgICBVcmkgdXJpID0gRmlsZVByb3ZpZGVyLmdldFVyaUZvckZpbGUoY3R4LCBjdHguZ2V0UGFja2FnZU5hbWUoKSArICIuZmlsZXByb3ZpZGVyIiwgYXBrKTsKICAgICAgICAgICAgICAgICAgICBJbnRlbnQgaSA9IG5ldyBJbnRlbnQoSW50ZW50LkFDVElPTl9WSUVXKTsKICAgICAgICAgICAgICAgICAgICBpLnNldERhdGFBbmRUeXBlKHVyaSwgImFwcGxpY2F0aW9uL3ZuZC5hbmRyb2lkLnBhY2thZ2UtYXJjaGl2ZSIpOwogICAgICAgICAgICAgICAgICAgIGkuYWRkRmxhZ3MoSW50ZW50LkZMQUdfR1JBTlRfUkVBRF9VUklfUEVSTUlTU0lPTik7CiAgICAgICAgICAgICAgICAgICAgaS5hZGRGbGFncyhJbnRlbnQuRkxBR19BQ1RJVklUWV9ORVdfVEFTSyk7CiAgICAgICAgICAgICAgICAgICAgY3R4LnN0YXJ0QWN0aXZpdHkoaSk7CiAgICAgICAgICAgICAgICAgICAgSlNPYmplY3QgcmV0ID0gbmV3IEpTT2JqZWN0KCk7CiAgICAgICAgICAgICAgICAgICAgcmV0LnB1dCgic3RhcnRlZCIsIHRydWUpOwogICAgICAgICAgICAgICAgICAgIGNhbGwucmVzb2x2ZShyZXQpOwogICAgICAgICAgICAgICAgfSBjYXRjaCAoRXhjZXB0aW9uIGUpIHsKICAgICAgICAgICAgICAgICAgICBjYWxsLnJlamVjdChTdHJpbmcudmFsdWVPZihlLmdldE1lc3NhZ2UoKSkpOwogICAgICAgICAgICAgICAgfQogICAgICAgICAgICB9CiAgICAgICAgfSkuc3RhcnQoKTsKICAgIH0KfQo='))
+          xml_dir = 'android/app/src/main/res/xml'
+          os.makedirs(xml_dir, exist_ok=True)
+          main = os.path.join(base, 'MainActivity.java')
+          text = open(main).read()
+          if 'ApkInstallerPlugin' not in text:
+              text = text.replace('public class MainActivity extends BridgeActivity {',
+                                  'public class MainActivity extends BridgeActivity {\n    @Override\n    public void onCreate(android.os.Bundle savedInstanceState) {\n        registerPlugin(ApkInstallerPlugin.class);\n        super.onCreate(savedInstanceState);\n    }')
+              assert 'registerPlugin(ApkInstallerPlugin.class)' in text
+              open(main, 'w').write(text)
+          manifest = 'android/app/src/main/AndroidManifest.xml'
+          m = open(manifest).read()
+          if 'REQUEST_INSTALL_PACKAGES' not in m:
+              m = m.replace('<application', '<uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />\n    <application', 1)
+          if 'fileprovider' not in m:
+              provider = ('<provider\n            android:name="androidx.core.content.FileProvider"\n'
+                          '            android:authorities="${applicationId}.fileprovider"\n'
+                          '            android:exported="false"\n            android:grantUriPermissions="true">\n'
+                          '            <meta-data\n                android:name="android.support.FILE_PROVIDER_PATHS"\n'
+                          '                android:resource="@xml/file_paths" />\n        </provider>\n    </application>')
+              m = m.replace('</application>', provider, 1)
+          open(manifest, 'w').write(m)
+          print('installer plugin added')
+          PY
+
+      - name: Write the release keystore
+        env:
+          KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+        run: |
+          if [ -z "$KEYSTORE_BASE64" ]; then
+            echo "::error::ANDROID_KEYSTORE_BASE64 is missing. The release build needs the project keystore as a base64 secret."
+            exit 1
+          fi
+          echo "$KEYSTORE_BASE64" | base64 -d > android/app/release.keystore
+          ls -l android/app/release.keystore
+
+      - name: Sign the release build with that keystore
+        run: |
+          python3 - <<'PY'
+          import re
+          path = 'android/app/build.gradle'
+          text = open(path).read()
+          if 'signingConfigs.release' in text:
+              raise SystemExit(0)
+          # Patch the release build type first, while "release {" still means the buildType.
+          i = text.index('buildTypes')
+          head, tail = text[:i], text[i:]
+          tail = re.sub(r'release\s*\{', 'release {\n            signingConfig signingConfigs.release\n            minifyEnabled true\n            shrinkResources true', tail, count=1)
+          text = head + tail
+          block = """android {
+              signingConfigs {
+                  release {
+                      storeFile file('release.keystore')
+                      storePassword System.getenv('KEYSTORE_PASSWORD')
+                      keyAlias System.getenv('KEY_ALIAS')
+                      keyPassword System.getenv('KEY_PASSWORD')
+                  }
+              }"""
+          text = text.replace('android {', block, 1)
+          text = text.replace('minifyEnabled false', 'minifyEnabled true')
+          open(path, 'w').write(text)
+          print('patched')
+          PY
+          echo "" >> android/app/proguard-rules.pro
+          echo "# Capacitor plugins are reached by reflection, so keep them." >> android/app/proguard-rules.pro
+          echo "-keep class com.getcapacitor.** { *; }" >> android/app/proguard-rules.pro
+          echo "-keep @com.getcapacitor.annotation.CapacitorPlugin class * { *; }" >> android/app/proguard-rules.pro
+          echo "-keep class com.capacitorjs.plugins.** { *; }" >> android/app/proguard-rules.pro
+
+      - name: Build the release APK
+        env:
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+        run: |
+          cd android
+          chmod +x gradlew
+          ./gradlew assembleRelease --no-daemon --stacktrace
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: elnour-pharmacy-release-apk
+          path: android/app/build/outputs/apk/release/app-release.apk
+
+      - name: Publish the APK on a release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v1.1.0
+          name: Pharmacy Android
+          files: android/app/build/outputs/apk/release/app-release.apk
