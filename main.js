@@ -14295,7 +14295,7 @@ Error generating stack: ` + i.message + `
   var FREE_DELIVERY_OVER = 300;
   var DELIVERY_FEE = 25;
   var BRANCH = {
-    name: "\u0635\u064A\u062F\u0644\u064A\u0629 \u0627\u0644\u0646\u0648\u0631 \u2014 \u0627\u0644\u0645\u0639\u0627\u062F\u064A",
+    name: "Pharmacy \u2014 \u0627\u0644\u0645\u0639\u0627\u062F\u064A",
     address: "\u0634\u0627\u0631\u0639 9\u060C \u0627\u0644\u0645\u0639\u0627\u062F\u064A\u060C \u0627\u0644\u0642\u0627\u0647\u0631\u0629",
     hours: "\u0645\u0646 9 \u0635\u0628\u0627\u062D\u0627\u064B \u0644\u062D\u062F 12 \u0628\u0627\u0644\u0644\u064A\u0644\u060C \u0637\u0648\u0644 \u0623\u064A\u0627\u0645 \u0627\u0644\u0623\u0633\u0628\u0648\u0639",
     phone: "022 345 6789"
@@ -15948,9 +15948,15 @@ Error generating stack: ` + i.message + `
     const found = CATEGORIES.find((c) => c.id === id2);
     return found ? found.icon : "pill";
   }
+  function assetUrl(src) {
+    const file = window.instinctFile;
+    const base = file && typeof file.base === "string" ? file.base : "";
+    if (src.charAt(0) !== ".") return src;
+    return (base || "") + "/" + src.replace(/^\.?\//, "");
+  }
   function Photo({ product, size = 48 }) {
     const ph = product.photo ? PHOTOS[product.photo] : null;
-    return /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("span", { className: "sn-photo", style: { width: size, height: size }, children: ph ? /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("img", { src: ph.src, alt: ph.alt }) : /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("span", { className: "sn-photo-glyph", children: /* @__PURE__ */ (0, import_jsx_runtime2.jsx)(Icon, { name: catIcon(product.cat), size: Math.round(size * 0.45) }) }) });
+    return /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("span", { className: "sn-photo", style: { width: size, height: size }, children: ph ? /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("img", { src: assetUrl(ph.src), alt: ph.alt }) : /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("span", { className: "sn-photo-glyph", children: /* @__PURE__ */ (0, import_jsx_runtime2.jsx)(Icon, { name: catIcon(product.cat), size: Math.round(size * 0.45) }) }) });
   }
   function Price({ value, size }) {
     return /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("span", { className: "sn-price" + (size === "lg" ? " is-lg" : size === "sm" ? " is-sm" : ""), children: money(value) });
@@ -16147,7 +16153,7 @@ Error generating stack: ` + i.message + `
       nav(q.trim() ? "/search?q=" + encodeURIComponent(q.trim()) : "/search");
     };
     return /* @__PURE__ */ (0, import_jsx_runtime3.jsxs)("div", { className: "sn-screen", children: [
-      /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("p", { className: "sn-hello", children: s.user ? "\u0623\u0647\u0644\u0627\u064B " + first : "\u0623\u0647\u0644\u0627\u064B \u0628\u064A\u0643 \u0641\u064A \u0635\u064A\u062F\u0644\u064A\u0629 \u0627\u0644\u0646\u0648\u0631" }),
+      /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("p", { className: "sn-hello", children: s.user ? "\u0623\u0647\u0644\u0627\u064B " + first : "\u0623\u0647\u0644\u0627\u064B \u0628\u064A\u0643 \u0641\u064A Pharmacy" }),
       /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("h1", { className: "sn-h1", children: "\u0628\u062A\u062F\u0648\u0631 \u0639\u0644\u0649 \u0625\u064A\u0647 \u0627\u0644\u0646\u0647\u0627\u0631\u062F\u0629\u061F" }),
       /* @__PURE__ */ (0, import_jsx_runtime3.jsxs)("div", { className: "sn-search", role: "search", children: [
         /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(Icon, { name: "search", size: 17 }),
@@ -17251,7 +17257,7 @@ Error generating stack: ` + i.message + `
     return /* @__PURE__ */ (0, import_jsx_runtime6.jsxs)("div", { className: "sn-screen", children: [
       /* @__PURE__ */ (0, import_jsx_runtime6.jsxs)("div", { className: "sn-auth-head", children: [
         /* @__PURE__ */ (0, import_jsx_runtime6.jsx)("span", { className: "sn-auth-logo", children: /* @__PURE__ */ (0, import_jsx_runtime6.jsx)(Icon, { name: "logo", size: 34 }) }),
-        /* @__PURE__ */ (0, import_jsx_runtime6.jsx)("h1", { className: "sn-h1", children: "\u0635\u064A\u062F\u0644\u064A\u0629 \u0627\u0644\u0646\u0648\u0631" }),
+        /* @__PURE__ */ (0, import_jsx_runtime6.jsx)("h1", { className: "sn-h1", children: "Pharmacy" }),
         /* @__PURE__ */ (0, import_jsx_runtime6.jsx)("p", { className: "sn-sub", children: "\u062D\u0633\u0627\u0628\u0643 \u0628\u064A\u062D\u0641\u0638 \u0639\u0646\u0627\u0648\u064A\u0646\u0643 \u0648\u0637\u0644\u0628\u0627\u062A\u0643 \u0648\u0631\u0648\u0634\u062A\u0627\u062A\u0643 \u0648\u062A\u0630\u0643\u064A\u0631\u0627\u062A \u0627\u0644\u062F\u0648\u0627." })
       ] }),
       /* @__PURE__ */ (0, import_jsx_runtime6.jsxs)("div", { className: "sn-seg", children: [
@@ -17358,6 +17364,11 @@ Error generating stack: ` + i.message + `
         /* @__PURE__ */ (0, import_jsx_runtime6.jsxs)(Link, { to: "/account/security", className: "sn-list-row", children: [
           /* @__PURE__ */ (0, import_jsx_runtime6.jsx)("span", { className: "sn-list-ic", children: /* @__PURE__ */ (0, import_jsx_runtime6.jsx)(Icon, { name: "lock", size: 17 }) }),
           /* @__PURE__ */ (0, import_jsx_runtime6.jsx)("span", { className: "sn-list-label", children: "\u062A\u063A\u064A\u064A\u0631 \u0643\u0644\u0645\u0629 \u0627\u0644\u0633\u0631" }),
+          /* @__PURE__ */ (0, import_jsx_runtime6.jsx)(Icon, { name: "next", size: 15 })
+        ] }),
+        /* @__PURE__ */ (0, import_jsx_runtime6.jsxs)(Link, { to: "/account/update", className: "sn-list-row", children: [
+          /* @__PURE__ */ (0, import_jsx_runtime6.jsx)("span", { className: "sn-list-ic", children: /* @__PURE__ */ (0, import_jsx_runtime6.jsx)(Icon, { name: "refresh", size: 17 }) }),
+          /* @__PURE__ */ (0, import_jsx_runtime6.jsx)("span", { className: "sn-list-label", children: "\u062A\u062D\u062F\u064A\u062B \u0627\u0644\u062A\u0637\u0628\u064A\u0642" }),
           /* @__PURE__ */ (0, import_jsx_runtime6.jsx)(Icon, { name: "next", size: 15 })
         ] }),
         /* @__PURE__ */ (0, import_jsx_runtime6.jsxs)("div", { className: "sn-list-row is-static", children: [
@@ -17625,7 +17636,7 @@ Error generating stack: ` + i.message + `
           /* @__PURE__ */ (0, import_jsx_runtime6.jsx)("p", { className: "sn-profile-name", children: s.staffName }),
           /* @__PURE__ */ (0, import_jsx_runtime6.jsxs)("p", { className: "sn-chat-meta", children: [
             /* @__PURE__ */ (0, import_jsx_runtime6.jsx)("span", { className: "sn-on" }),
-            " \u0635\u064A\u062F\u0644\u064A \xB7 \u0635\u064A\u062F\u0644\u064A\u0629 \u0627\u0644\u0646\u0648\u0631"
+            " \u0635\u064A\u062F\u0644\u064A \xB7 Pharmacy"
           ] })
         ] })
       ] }),
@@ -17675,6 +17686,79 @@ Error generating stack: ` + i.message + `
         ] }),
         n.read ? null : /* @__PURE__ */ (0, import_jsx_runtime6.jsx)("span", { className: "sn-dot" })
       ] }, n.id)) }) : /* @__PURE__ */ (0, import_jsx_runtime6.jsx)(Empty, { icon: "bell", title: "\u0645\u0641\u064A\u0634 \u0625\u0634\u0639\u0627\u0631\u0627\u062A", body: "\u0623\u0648\u0644 \u0645\u0627 \u064A\u062A\u063A\u064A\u0631 \u062D\u0627\u0644\u0629 \u0637\u0644\u0628 \u0623\u0648 \u062A\u062A\u0633\u0639\u0631 \u0631\u0648\u0634\u062A\u0629\u060C \u0647\u062A\u0644\u0627\u0642\u064A \u0627\u0644\u0625\u0634\u0639\u0627\u0631 \u0647\u0646\u0627." })
+    ] });
+  }
+  function Update() {
+    const [installed, setInstalled] = (0, import_react5.useState)(null);
+    const [remote, setRemote] = (0, import_react5.useState)(null);
+    const [state, setState] = (0, import_react5.useState)("checking");
+    const [busy, setBusy] = (0, import_react5.useState)(false);
+    const [note, setNote] = (0, import_react5.useState)("");
+    (0, import_react5.useEffect)(() => {
+      const cap2 = window.Capacitor;
+      const file = window.instinctFile;
+      const base = file && typeof file.base === "string" ? file.base : "";
+      void (async () => {
+        try {
+          const info = cap2 && cap2.Plugins && cap2.Plugins.App ? await cap2.Plugins.App.getInfo() : null;
+          setInstalled({ code: Number(info && info.build || 0), name: String(info && info.version || "1.0") });
+        } catch (error) {
+          setInstalled({ code: 0, name: "1.0" });
+        }
+        try {
+          const res = await fetch((base || "") + "/version.json?t=" + Date.now(), { cache: "no-store" });
+          if (!res.ok) throw new Error("bad status");
+          const data = await res.json();
+          setRemote(data);
+          setState("ready");
+        } catch (error) {
+          setState("offline");
+        }
+      })();
+    }, []);
+    const newer = Boolean(remote && installed && remote.versionCode > installed.code);
+    const install = async () => {
+      if (!remote) return;
+      const cap2 = window.Capacitor;
+      setNote("");
+      setBusy(true);
+      try {
+        if (cap2 && cap2.Plugins && cap2.Plugins.ApkInstaller) {
+          await cap2.Plugins.ApkInstaller.install({ url: remote.apkUrl });
+          setNote("\u0646\u0632\u0651\u0644\u0646\u0627 \u0627\u0644\u0645\u0644\u0641 \u0648\u0641\u062A\u062D\u0646\u0627 \u0645\u062B\u0628\u0651\u062A \u0623\u0646\u062F\u0631\u0648\u064A\u062F. \u0644\u0648 \u0645\u0638\u0647\u0631\u0634\u060C \u0627\u0641\u062A\u062D \u0627\u0644\u0625\u0634\u0639\u0627\u0631.");
+        } else {
+          window.location.href = remote.apkUrl;
+          setNote("\u0628\u0646\u0646\u0632\u0651\u0644 \u0627\u0644\u0645\u0644\u0641. \u0628\u0639\u062F \u0645\u0627 \u064A\u062E\u0644\u0635 \u0627\u0641\u062A\u062D\u0647 \u0645\u0646 \u0627\u0644\u062A\u0646\u0632\u064A\u0644\u0627\u062A.");
+        }
+      } catch (error) {
+        setNote("\u0627\u0644\u062A\u0646\u0632\u064A\u0644 \u0645\u0643\u0645\u0644\u0634. \u062C\u0631\u0651\u0628 \u062A\u0627\u0646\u064A\u060C \u0623\u0648 \u0627\u0641\u062A\u062D \u0627\u0644\u0631\u0627\u0628\u0637 \u0645\u0646 \u0627\u0644\u0645\u062A\u0635\u0641\u062D.");
+      }
+      setBusy(false);
+    };
+    return /* @__PURE__ */ (0, import_jsx_runtime6.jsxs)("div", { className: "sn-screen", children: [
+      /* @__PURE__ */ (0, import_jsx_runtime6.jsxs)("div", { className: "sn-card", children: [
+        /* @__PURE__ */ (0, import_jsx_runtime6.jsx)("p", { className: "sn-card-title", children: "\u0627\u0644\u0625\u0635\u062F\u0627\u0631 \u0627\u0644\u0645\u062B\u0628\u062A" }),
+        /* @__PURE__ */ (0, import_jsx_runtime6.jsx)("p", { className: "sn-card-meta", children: installed ? "\u0627\u0644\u0625\u0635\u062F\u0627\u0631 " + installed.name + " (\u0628\u0646\u0627\u0621 " + installed.code + ")" : "\u0628\u0646\u062C\u064A\u0628 \u0628\u064A\u0627\u0646\u0627\u062A \u0627\u0644\u0625\u0635\u062F\u0627\u0631\u2026" }),
+        remote ? /* @__PURE__ */ (0, import_jsx_runtime6.jsxs)("p", { className: "sn-card-meta", children: [
+          "\u0623\u062D\u062F\u062B \u0625\u0635\u062F\u0627\u0631 \u0645\u062A\u0627\u062D: ",
+          remote.versionName,
+          " (\u0628\u0646\u0627\u0621 ",
+          remote.versionCode,
+          ")"
+        ] }) : null
+      ] }),
+      state === "checking" ? /* @__PURE__ */ (0, import_jsx_runtime6.jsx)(Loading, { label: "\u0628\u0646\u062A\u0623\u0643\u062F \u0645\u0646 \u0627\u0644\u062A\u062D\u062F\u064A\u062B\u2026" }) : null,
+      state === "offline" ? /* @__PURE__ */ (0, import_jsx_runtime6.jsx)(Notice, { tone: "warn", icon: "alert", children: "\u0645\u0634 \u0642\u0627\u062F\u0631\u064A\u0646 \u0646\u0648\u0635\u0644 \u0644\u0633\u064A\u0631\u0641\u0631 \u0627\u0644\u062A\u062D\u062F\u064A\u062B \u062F\u0644\u0648\u0642\u062A\u064A. \u0627\u0644\u062A\u0637\u0628\u064A\u0642 \u0634\u063A\u0627\u0644 \u0639\u0627\u062F\u064A\u060C \u062C\u0631\u0651\u0628 \u062A\u0627\u0646\u064A \u0628\u0639\u062F\u064A\u0646." }) : null,
+      state === "ready" && newer ? /* @__PURE__ */ (0, import_jsx_runtime6.jsxs)("div", { children: [
+        /* @__PURE__ */ (0, import_jsx_runtime6.jsxs)(Notice, { tone: "note", icon: "refresh", children: [
+          "\u0641\u064A\u0647 \u0625\u0635\u062F\u0627\u0631 \u0623\u062D\u062F\u062B (",
+          remote ? remote.versionName : "",
+          "). \u0646\u0632\u0651\u0644\u0647 \u0648\u0633\u064A\u0628\u0647 \u064A\u062B\u0628\u0651\u062A \u0646\u0641\u0633\u0647 \u0641\u0648\u0642 \u0627\u0644\u0646\u0633\u062E\u0629 \u0627\u0644\u062D\u0627\u0644\u064A\u0629\u060C \u0648\u0643\u0644 \u0628\u064A\u0627\u0646\u0627\u062A\u0643 \u0647\u062A\u0641\u0636\u0644 \u0632\u064A \u0645\u0627 \u0647\u064A."
+        ] }),
+        /* @__PURE__ */ (0, import_jsx_runtime6.jsx)("button", { type: "button", className: "sn-btn is-primary is-block", disabled: busy, onClick: () => void install(), children: busy ? "\u0628\u0646\u0646\u0632\u0651\u0644\u2026" : "\u062A\u062D\u062F\u064A\u062B" })
+      ] }) : null,
+      state === "ready" && !newer ? /* @__PURE__ */ (0, import_jsx_runtime6.jsx)(Notice, { tone: "note", icon: "check", children: "\u0625\u0646\u062A \u0639\u0644\u0649 \u0623\u062D\u062F\u062B \u0625\u0635\u062F\u0627\u0631. \u0645\u0641\u064A\u0634 \u062A\u062D\u062F\u064A\u062B \u0645\u0637\u0644\u0648\u0628." }) : null,
+      note ? /* @__PURE__ */ (0, import_jsx_runtime6.jsx)("p", { className: "sn-note", children: note }) : null
     ] });
   }
 
@@ -18308,7 +18392,7 @@ Error generating stack: ` + i.message + `
   function view(seg, query, staff, ready) {
     const head = seg[0] || "";
     const tail = seg[1] || "";
-    if (!head) return { title: "\u0635\u064A\u062F\u0644\u064A\u0629 \u0627\u0644\u0646\u0648\u0631", node: /* @__PURE__ */ (0, import_jsx_runtime8.jsx)(Home, {}), tabs: true, cart: true, bell: true };
+    if (!head) return { title: "Pharmacy", node: /* @__PURE__ */ (0, import_jsx_runtime8.jsx)(Home, {}), tabs: true, cart: true, bell: true };
     switch (head) {
       case "search":
         return { title: "\u0628\u062D\u062B", back: "/", node: /* @__PURE__ */ (0, import_jsx_runtime8.jsx)(Search, { q: query.q || "" }), tabs: true, cart: true, bell: true };
@@ -18341,6 +18425,7 @@ Error generating stack: ` + i.message + `
         if (tail === "addresses") return { title: "\u0627\u0644\u0639\u0646\u0627\u0648\u064A\u0646", back: "/account", node: /* @__PURE__ */ (0, import_jsx_runtime8.jsx)(Addresses, {}), tabs: true, cart: true };
         if (tail === "payments") return { title: "\u0637\u0631\u0642 \u0627\u0644\u062F\u0641\u0639", back: "/account", node: /* @__PURE__ */ (0, import_jsx_runtime8.jsx)(Payments, {}), tabs: true, cart: true };
         if (tail === "family") return { title: "\u0623\u0641\u0631\u0627\u062F \u0627\u0644\u0623\u0633\u0631\u0629", back: "/account", node: /* @__PURE__ */ (0, import_jsx_runtime8.jsx)(Family, {}), tabs: true, cart: true };
+        if (tail === "update") return { title: "\u062A\u062D\u062F\u064A\u062B \u0627\u0644\u062A\u0637\u0628\u064A\u0642", back: "/account", node: /* @__PURE__ */ (0, import_jsx_runtime8.jsx)(Update, {}), tabs: true, cart: true };
         return { title: "\u0643\u0644\u0645\u0629 \u0627\u0644\u0633\u0631", back: "/account", node: /* @__PURE__ */ (0, import_jsx_runtime8.jsx)(Security, {}), tabs: true, cart: true };
       case "auth":
         return { title: "\u0627\u0644\u062D\u0633\u0627\u0628", back: "/", node: /* @__PURE__ */ (0, import_jsx_runtime8.jsx)(Auth, { next: query.next }), tabs: false };
