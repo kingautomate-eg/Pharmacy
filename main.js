@@ -15708,6 +15708,7 @@ Error generating stack: ` + i.message + `
   }
 
   // src/ui.tsx
+  var import_react2 = __toESM(require_react());
   var import_jsx_runtime2 = __toESM(require_jsx_runtime());
   function Icon({ name, size = 20 }) {
     const common = {
@@ -15949,14 +15950,14 @@ Error generating stack: ` + i.message + `
     return found ? found.icon : "pill";
   }
   function assetUrl(src) {
-    const file = window.instinctFile;
-    const base = file && typeof file.base === "string" ? file.base : "";
-    if (src.charAt(0) !== ".") return src;
-    return (base || "") + "/" + src.replace(/^\.?\//, "");
+    const base = window.pharmacyStandaloneBase;
+    return typeof base === "string" && src.startsWith("./") ? base + "/" + src.slice(2) : src;
   }
   function Photo({ product, size = 48 }) {
     const ph = product.photo ? PHOTOS[product.photo] : null;
-    return /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("span", { className: "sn-photo", style: { width: size, height: size }, children: ph ? /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("img", { src: assetUrl(ph.src), alt: ph.alt }) : /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("span", { className: "sn-photo-glyph", children: /* @__PURE__ */ (0, import_jsx_runtime2.jsx)(Icon, { name: catIcon(product.cat), size: Math.round(size * 0.45) }) }) });
+    const src = ph ? assetUrl(ph.src) : "";
+    const [failed, setFailed] = import_react2.default.useState("");
+    return /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("span", { className: "sn-photo", style: { width: size, height: size }, children: ph && failed !== src ? /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("img", { src, alt: ph.alt, onError: () => setFailed(src) }) : /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("span", { className: "sn-photo-glyph", children: /* @__PURE__ */ (0, import_jsx_runtime2.jsx)(Icon, { name: catIcon(product.cat), size: Math.round(size * 0.45) }) }) });
   }
   function Price({ value, size }) {
     return /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("span", { className: "sn-price" + (size === "lg" ? " is-lg" : size === "sm" ? " is-sm" : ""), children: money(value) });
@@ -16101,7 +16102,7 @@ Error generating stack: ` + i.message + `
   }
 
   // src/screens/shop.tsx
-  var import_react2 = __toESM(require_react());
+  var import_react3 = __toESM(require_react());
   var import_jsx_runtime3 = __toESM(require_jsx_runtime());
   function ProductTile2({ product, onAdd }) {
     const out = product.active === false || product.stock <= 0;
@@ -16143,7 +16144,7 @@ Error generating stack: ` + i.message + `
   function Home() {
     const s = useStore();
     const nav = useNavigate();
-    const [q, setQ] = (0, import_react2.useState)("");
+    const [q, setQ] = (0, import_react3.useState)("");
     const live = s.orders.find((o) => o.status !== "delivered" && o.status !== "cancelled");
     const favs = s.fav.map((id2) => s.byId[id2]).filter(Boolean);
     const popular = s.catalog.filter((p) => p.active !== false && p.stock > 0).slice(0, 4);
@@ -16233,9 +16234,9 @@ Error generating stack: ` + i.message + `
   }
   function Search({ q }) {
     const s = useStore();
-    const [text, setText] = (0, import_react2.useState)(q);
-    const [cat, setCat] = (0, import_react2.useState)("all");
-    (0, import_react2.useEffect)(() => {
+    const [text, setText] = (0, import_react3.useState)(q);
+    const [cat, setCat] = (0, import_react3.useState)("all");
+    (0, import_react3.useEffect)(() => {
       setText(q);
     }, [q]);
     const results = s.catalog.filter((p) => (cat === "all" || p.cat === cat) && matches(text, p.name, p.ing, p.form, p.maker));
@@ -16342,8 +16343,8 @@ Error generating stack: ` + i.message + `
     const s = useStore();
     const nav = useNavigate();
     const product = s.byId[id2];
-    const [qty, setQty] = (0, import_react2.useState)(1);
-    const [added, setAdded] = (0, import_react2.useState)(false);
+    const [qty, setQty] = (0, import_react3.useState)(1);
+    const [added, setAdded] = (0, import_react3.useState)(false);
     if (!product) return /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(Empty, { icon: "box", title: "\u0627\u0644\u0635\u0646\u0641 \u0645\u0634 \u0645\u0648\u062C\u0648\u062F", body: "\u064A\u0645\u0643\u0646 \u0627\u0644\u0635\u064A\u062F\u0644\u064A \u0634\u0627\u0644\u0647 \u0645\u0646 \u0627\u0644\u0641\u0631\u0639.", action: /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(Link, { to: "/search", className: "sn-btn is-primary", children: "\u062F\u0648\u0651\u0631" }) });
     const state = stockLabel(product.stock, product.active !== false);
     const fav = s.fav.indexOf(product.id) >= 0;
@@ -16423,7 +16424,7 @@ Error generating stack: ` + i.message + `
   }
 
   // src/screens/order.tsx
-  var import_react3 = __toESM(require_react());
+  var import_react4 = __toESM(require_react());
   var import_jsx_runtime4 = __toESM(require_jsx_runtime());
   function stepLabel(status, pickup) {
     if (status === "out") return pickup ? "\u062C\u0627\u0647\u0632 \u0644\u0644\u0627\u0633\u062A\u0644\u0627\u0645" : "\u0641\u064A \u0627\u0644\u0637\u0631\u064A\u0642";
@@ -16432,7 +16433,7 @@ Error generating stack: ` + i.message + `
   function Cart() {
     const s = useStore();
     const nav = useNavigate();
-    const [code, setCode] = (0, import_react3.useState)("");
+    const [code, setCode] = (0, import_react4.useState)("");
     const applied = COUPONS.find((c) => c.code === s.cart.coupon);
     if (!s.cartLines.length) {
       return /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(
@@ -16531,12 +16532,12 @@ Error generating stack: ` + i.message + `
     const s = useStore();
     const nav = useNavigate();
     const slots = deliverySlots();
-    const [adding, setAdding] = (0, import_react3.useState)(false);
-    const [form, setForm] = (0, import_react3.useState)({ label: "\u0627\u0644\u0628\u064A\u062A", area: "", street: "", details: "", phone: "" });
-    const [error, setError] = (0, import_react3.useState)("");
-    const [placing, setPlacing] = (0, import_react3.useState)(false);
+    const [adding, setAdding] = (0, import_react4.useState)(false);
+    const [form, setForm] = (0, import_react4.useState)({ label: "\u0627\u0644\u0628\u064A\u062A", area: "", street: "", details: "", phone: "" });
+    const [error, setError] = (0, import_react4.useState)("");
+    const [placing, setPlacing] = (0, import_react4.useState)(false);
     const addr = s.addrs.find((a) => a.id === s.cart.addr) || s.addrs.find((a) => a.def) || s.addrs[0];
-    (0, import_react3.useEffect)(() => {
+    (0, import_react4.useEffect)(() => {
       if (!s.cart.slot && slots.length) s.setCart({ slot: slots[0].id });
       if (!s.cart.addr && addr) s.setCart({ addr: addr.id });
     }, [s.cart.slot, s.cart.addr, addr, slots.length]);
@@ -16881,16 +16882,16 @@ Error generating stack: ` + i.message + `
   }
 
   // src/screens/rx.tsx
-  var import_react4 = __toESM(require_react());
+  var import_react5 = __toESM(require_react());
   var import_jsx_runtime5 = __toESM(require_jsx_runtime());
   function Prescriptions() {
     const s = useStore();
     const nav = useNavigate();
-    const camera = (0, import_react4.useRef)(null);
-    const gallery = (0, import_react4.useRef)(null);
-    const [patient, setPatient] = (0, import_react4.useState)("");
-    const [note, setNote] = (0, import_react4.useState)("");
-    const [busy, setBusy] = (0, import_react4.useState)(false);
+    const camera = (0, import_react5.useRef)(null);
+    const gallery = (0, import_react5.useRef)(null);
+    const [patient, setPatient] = (0, import_react5.useState)("");
+    const [note, setNote] = (0, import_react5.useState)("");
+    const [busy, setBusy] = (0, import_react5.useState)(false);
     const send2 = async (file) => {
       if (!file) return;
       setBusy(true);
@@ -17059,13 +17060,13 @@ Error generating stack: ` + i.message + `
   ];
   function Reminders({ addId }) {
     const s = useStore();
-    const [open, setOpen] = (0, import_react4.useState)(Boolean(addId));
-    const [picked, setPicked] = (0, import_react4.useState)(addId || "");
-    const [query, setQuery] = (0, import_react4.useState)("");
-    const [times, setTimes] = (0, import_react4.useState)(PRESETS[1].times);
-    const [days, setDays] = (0, import_react4.useState)("7");
-    const [qty, setQty] = (0, import_react4.useState)("14");
-    const [patient, setPatient] = (0, import_react4.useState)("");
+    const [open, setOpen] = (0, import_react5.useState)(Boolean(addId));
+    const [picked, setPicked] = (0, import_react5.useState)(addId || "");
+    const [query, setQuery] = (0, import_react5.useState)("");
+    const [times, setTimes] = (0, import_react5.useState)(PRESETS[1].times);
+    const [days, setDays] = (0, import_react5.useState)("7");
+    const [qty, setQty] = (0, import_react5.useState)("14");
+    const [patient, setPatient] = (0, import_react5.useState)("");
     const pickedProduct = picked ? s.byId[picked] : void 0;
     const matchesList = query.trim() ? s.catalog.filter((p) => (p.name + " " + p.ing).indexOf(query.trim()) >= 0 || p.ing.indexOf(query.trim()) >= 0).slice(0, 5) : s.catalog.filter((p) => p.active !== false).slice(0, 5);
     const low = s.reminders.map((r) => ({ r, state: reminderStatus(r) })).filter((x) => x.state.low && x.r.on);
@@ -17213,19 +17214,19 @@ Error generating stack: ` + i.message + `
   }
 
   // src/screens/me.tsx
-  var import_react5 = __toESM(require_react());
+  var import_react6 = __toESM(require_react());
   var import_jsx_runtime6 = __toESM(require_jsx_runtime());
   function Auth({ next }) {
     const s = useStore();
     const nav = useNavigate();
-    const [mode, setMode] = (0, import_react5.useState)("in");
-    const [name, setName] = (0, import_react5.useState)("");
-    const [phone, setPhone] = (0, import_react5.useState)("");
-    const [email, setEmail] = (0, import_react5.useState)("");
-    const [pass, setPass] = (0, import_react5.useState)("");
-    const [confirm, setConfirm] = (0, import_react5.useState)("");
-    const [error, setError] = (0, import_react5.useState)("");
-    const [busy, setBusy] = (0, import_react5.useState)(false);
+    const [mode, setMode] = (0, import_react6.useState)("in");
+    const [name, setName] = (0, import_react6.useState)("");
+    const [phone, setPhone] = (0, import_react6.useState)("");
+    const [email, setEmail] = (0, import_react6.useState)("");
+    const [pass, setPass] = (0, import_react6.useState)("");
+    const [confirm, setConfirm] = (0, import_react6.useState)("");
+    const [error, setError] = (0, import_react6.useState)("");
+    const [busy, setBusy] = (0, import_react6.useState)(false);
     const submit = async () => {
       setError("");
       setBusy(true);
@@ -17285,7 +17286,7 @@ Error generating stack: ` + i.message + `
   }
   function Account() {
     const s = useStore();
-    const [confirmDelete, setConfirmDelete] = (0, import_react5.useState)(false);
+    const [confirmDelete, setConfirmDelete] = (0, import_react6.useState)(false);
     if (!s.user) {
       return /* @__PURE__ */ (0, import_jsx_runtime6.jsxs)("div", { className: "sn-screen", children: [
         /* @__PURE__ */ (0, import_jsx_runtime6.jsx)(
@@ -17297,11 +17298,18 @@ Error generating stack: ` + i.message + `
             action: /* @__PURE__ */ (0, import_jsx_runtime6.jsx)("div", { className: "sn-empty-actions", children: /* @__PURE__ */ (0, import_jsx_runtime6.jsx)(Link, { to: "/auth", className: "sn-btn is-primary", children: "\u062F\u062E\u0648\u0644 \u0623\u0648 \u062D\u0633\u0627\u0628 \u062C\u062F\u064A\u062F" }) })
           }
         ),
-        /* @__PURE__ */ (0, import_jsx_runtime6.jsx)("div", { className: "sn-list", children: /* @__PURE__ */ (0, import_jsx_runtime6.jsxs)("div", { className: "sn-list-row is-static", children: [
-          /* @__PURE__ */ (0, import_jsx_runtime6.jsx)("span", { className: "sn-list-ic", children: /* @__PURE__ */ (0, import_jsx_runtime6.jsx)(Icon, { name: s.theme === "dark" ? "moon" : "sun", size: 17 }) }),
-          /* @__PURE__ */ (0, import_jsx_runtime6.jsx)("span", { className: "sn-list-label", children: "\u0627\u0644\u0648\u0636\u0639 \u0627\u0644\u0644\u064A\u0644\u064A" }),
-          /* @__PURE__ */ (0, import_jsx_runtime6.jsx)(Switch, { on: s.theme === "dark", label: "\u0627\u0644\u0648\u0636\u0639 \u0627\u0644\u0644\u064A\u0644\u064A", onToggle: s.toggleTheme })
-        ] }) }),
+        /* @__PURE__ */ (0, import_jsx_runtime6.jsxs)("div", { className: "sn-list", children: [
+          /* @__PURE__ */ (0, import_jsx_runtime6.jsxs)(Link, { to: "/account/update", className: "sn-list-row", children: [
+            /* @__PURE__ */ (0, import_jsx_runtime6.jsx)("span", { className: "sn-list-ic", children: /* @__PURE__ */ (0, import_jsx_runtime6.jsx)(Icon, { name: "refresh", size: 17 }) }),
+            /* @__PURE__ */ (0, import_jsx_runtime6.jsx)("span", { className: "sn-list-label", children: "\u062A\u062D\u062F\u064A\u062B \u0627\u0644\u062A\u0637\u0628\u064A\u0642" }),
+            /* @__PURE__ */ (0, import_jsx_runtime6.jsx)(Icon, { name: "next", size: 15 })
+          ] }),
+          /* @__PURE__ */ (0, import_jsx_runtime6.jsxs)("div", { className: "sn-list-row is-static", children: [
+            /* @__PURE__ */ (0, import_jsx_runtime6.jsx)("span", { className: "sn-list-ic", children: /* @__PURE__ */ (0, import_jsx_runtime6.jsx)(Icon, { name: s.theme === "dark" ? "moon" : "sun", size: 17 }) }),
+            /* @__PURE__ */ (0, import_jsx_runtime6.jsx)("span", { className: "sn-list-label", children: "\u0627\u0644\u0648\u0636\u0639 \u0627\u0644\u0644\u064A\u0644\u064A" }),
+            /* @__PURE__ */ (0, import_jsx_runtime6.jsx)(Switch, { on: s.theme === "dark", label: "\u0627\u0644\u0648\u0636\u0639 \u0627\u0644\u0644\u064A\u0644\u064A", onToggle: s.toggleTheme })
+          ] })
+        ] }),
         /* @__PURE__ */ (0, import_jsx_runtime6.jsxs)(Link, { to: "/favourites", className: "sn-btn is-ghost is-block", children: [
           /* @__PURE__ */ (0, import_jsx_runtime6.jsx)(Icon, { name: "heart", size: 16 }),
           " \u0627\u0644\u0645\u0641\u0636\u0644\u0629"
@@ -17422,10 +17430,10 @@ Error generating stack: ` + i.message + `
   }
   function Addresses() {
     const s = useStore();
-    const [open, setOpen] = (0, import_react5.useState)(false);
-    const [editId, setEditId] = (0, import_react5.useState)("");
-    const [form, setForm] = (0, import_react5.useState)({ label: "\u0627\u0644\u0628\u064A\u062A", area: "", street: "", details: "", phone: "" });
-    const [error, setError] = (0, import_react5.useState)("");
+    const [open, setOpen] = (0, import_react6.useState)(false);
+    const [editId, setEditId] = (0, import_react6.useState)("");
+    const [form, setForm] = (0, import_react6.useState)({ label: "\u0627\u0644\u0628\u064A\u062A", area: "", street: "", details: "", phone: "" });
+    const [error, setError] = (0, import_react6.useState)("");
     const startEdit = (id2) => {
       const found = s.addrs.find((a) => a.id === id2);
       if (!found) return;
@@ -17500,10 +17508,10 @@ Error generating stack: ` + i.message + `
   }
   function Payments() {
     const s = useStore();
-    const [open, setOpen] = (0, import_react5.useState)(false);
-    const [form, setForm] = (0, import_react5.useState)({ holder: "", last4: "", exp: "" });
-    const [brand, setBrand] = (0, import_react5.useState)("\u0641\u064A\u0632\u0627");
-    const [error, setError] = (0, import_react5.useState)("");
+    const [open, setOpen] = (0, import_react6.useState)(false);
+    const [form, setForm] = (0, import_react6.useState)({ holder: "", last4: "", exp: "" });
+    const [brand, setBrand] = (0, import_react6.useState)("\u0641\u064A\u0632\u0627");
+    const [error, setError] = (0, import_react6.useState)("");
     return /* @__PURE__ */ (0, import_jsx_runtime6.jsxs)("div", { className: "sn-screen", children: [
       /* @__PURE__ */ (0, import_jsx_runtime6.jsx)("div", { className: "sn-section-head", children: /* @__PURE__ */ (0, import_jsx_runtime6.jsx)("button", { type: "button", className: "sn-btn is-ghost is-sm", onClick: () => setOpen(!open), children: open ? "\u0625\u0644\u063A\u0627\u0621" : "+ \u0628\u0637\u0627\u0642\u0629" }) }),
       /* @__PURE__ */ (0, import_jsx_runtime6.jsx)("p", { className: "sn-sub", children: "\u0627\u0644\u0628\u0637\u0627\u0642\u0629 \u0628\u062A\u062A\u062D\u0641\u0638 \u0643\u0645\u0631\u062C\u0639 \u0644\u0644\u0645\u0646\u062F\u0648\u0628 \u0648\u0642\u062A \u0627\u0644\u062A\u0633\u0644\u064A\u0645\u060C \u0648\u0627\u0644\u0623\u0628\u0644\u0643\u064A\u0634\u0646 \u0645\u0634 \u0628\u064A\u062E\u0635\u0645 \u0623\u064A \u0645\u0628\u0644\u063A." }),
@@ -17550,9 +17558,9 @@ Error generating stack: ` + i.message + `
   }
   function Family() {
     const s = useStore();
-    const [open, setOpen] = (0, import_react5.useState)(false);
-    const [name, setName] = (0, import_react5.useState)("");
-    const [rel, setRel] = (0, import_react5.useState)("\u0627\u0628\u0646");
+    const [open, setOpen] = (0, import_react6.useState)(false);
+    const [name, setName] = (0, import_react6.useState)("");
+    const [rel, setRel] = (0, import_react6.useState)("\u0627\u0628\u0646");
     return /* @__PURE__ */ (0, import_jsx_runtime6.jsxs)("div", { className: "sn-screen", children: [
       /* @__PURE__ */ (0, import_jsx_runtime6.jsx)("div", { className: "sn-section-head", children: /* @__PURE__ */ (0, import_jsx_runtime6.jsx)("button", { type: "button", className: "sn-btn is-ghost is-sm", onClick: () => setOpen(!open), children: open ? "\u0625\u0644\u063A\u0627\u0621" : "+ \u0641\u0631\u062F" }) }),
       /* @__PURE__ */ (0, import_jsx_runtime6.jsx)("p", { className: "sn-sub", children: "\u0628\u062A\u062E\u062A\u0627\u0631 \u0627\u0644\u0641\u0631\u062F \u0648\u0642\u062A \u0627\u0644\u0637\u0644\u0628 \u0623\u0648 \u0627\u0644\u0631\u0648\u0634\u062A\u0629\u060C \u0639\u0634\u0627\u0646 \u0627\u0644\u0635\u064A\u062F\u0644\u064A \u064A\u0639\u0631\u0641 \u0627\u0644\u062F\u0648\u0627 \u0644\u0645\u064A\u0646." }),
@@ -17585,11 +17593,11 @@ Error generating stack: ` + i.message + `
   }
   function Security() {
     const s = useStore();
-    const [current, setCurrent] = (0, import_react5.useState)("");
-    const [next, setNext] = (0, import_react5.useState)("");
-    const [again, setAgain] = (0, import_react5.useState)("");
-    const [error, setError] = (0, import_react5.useState)("");
-    const [busy, setBusy] = (0, import_react5.useState)(false);
+    const [current, setCurrent] = (0, import_react6.useState)("");
+    const [next, setNext] = (0, import_react6.useState)("");
+    const [again, setAgain] = (0, import_react6.useState)("");
+    const [error, setError] = (0, import_react6.useState)("");
+    const [busy, setBusy] = (0, import_react6.useState)(false);
     if (!s.user) return /* @__PURE__ */ (0, import_jsx_runtime6.jsx)(Empty, { icon: "lock", title: "\u0633\u062C\u0651\u0644 \u062F\u062E\u0648\u0644 \u0627\u0644\u0623\u0648\u0644", body: "\u062A\u063A\u064A\u064A\u0631 \u0643\u0644\u0645\u0629 \u0627\u0644\u0633\u0631 \u0645\u062D\u062A\u0627\u062C \u062A\u0643\u0648\u0646 \u062F\u0627\u062E\u0644 \u0628\u062D\u0633\u0627\u0628\u0643.", action: /* @__PURE__ */ (0, import_jsx_runtime6.jsx)(Link, { to: "/auth?next=/account/security", className: "sn-btn is-primary", children: "\u062F\u062E\u0648\u0644" }) });
     return /* @__PURE__ */ (0, import_jsx_runtime6.jsx)("div", { className: "sn-screen", children: /* @__PURE__ */ (0, import_jsx_runtime6.jsxs)("div", { className: "sn-form", children: [
       /* @__PURE__ */ (0, import_jsx_runtime6.jsx)(Field, { label: "\u0643\u0644\u0645\u0629 \u0627\u0644\u0633\u0631 \u0627\u0644\u062D\u0627\u0644\u064A\u0629", value: current, onChange: setCurrent, type: "password" }),
@@ -17618,9 +17626,9 @@ Error generating stack: ` + i.message + `
   }
   function Chat() {
     const s = useStore();
-    const [draft, setDraft] = (0, import_react5.useState)("");
-    const end = (0, import_react5.useRef)(null);
-    (0, import_react5.useEffect)(() => {
+    const [draft, setDraft] = (0, import_react6.useState)("");
+    const end = (0, import_react6.useRef)(null);
+    (0, import_react6.useEffect)(() => {
       if (end.current) end.current.scrollIntoView({ block: "nearest" });
     }, [s.chat.length]);
     const send2 = (text) => {
@@ -17688,59 +17696,82 @@ Error generating stack: ` + i.message + `
       ] }, n.id)) }) : /* @__PURE__ */ (0, import_jsx_runtime6.jsx)(Empty, { icon: "bell", title: "\u0645\u0641\u064A\u0634 \u0625\u0634\u0639\u0627\u0631\u0627\u062A", body: "\u0623\u0648\u0644 \u0645\u0627 \u064A\u062A\u063A\u064A\u0631 \u062D\u0627\u0644\u0629 \u0637\u0644\u0628 \u0623\u0648 \u062A\u062A\u0633\u0639\u0631 \u0631\u0648\u0634\u062A\u0629\u060C \u0647\u062A\u0644\u0627\u0642\u064A \u0627\u0644\u0625\u0634\u0639\u0627\u0631 \u0647\u0646\u0627." })
     ] });
   }
+  var VERSION_URL = "https://kingautomate-eg.github.io/Pharmacy/version.json";
+  var APK_PATH = "/kingautomate-eg/Pharmacy/releases/download/";
+  var BUNDLED_VERSION = { code: 3, name: "1.1" };
   function Update() {
-    const [installed, setInstalled] = (0, import_react5.useState)(null);
-    const [remote, setRemote] = (0, import_react5.useState)(null);
-    const [state, setState] = (0, import_react5.useState)("checking");
-    const [busy, setBusy] = (0, import_react5.useState)(false);
-    const [note, setNote] = (0, import_react5.useState)("");
-    (0, import_react5.useEffect)(() => {
-      const cap2 = window.Capacitor;
-      const file = window.instinctFile;
-      const base = file && typeof file.base === "string" ? file.base : "";
+    const cap2 = window.Capacitor;
+    const android = cap2?.getPlatform?.() === "android";
+    const [installed, setInstalled] = (0, import_react6.useState)(BUNDLED_VERSION);
+    const [remote, setRemote] = (0, import_react6.useState)(null);
+    const [state, setState] = (0, import_react6.useState)("checking");
+    const [busy, setBusy] = (0, import_react6.useState)(false);
+    const [note, setNote] = (0, import_react6.useState)("");
+    const [retry, setRetry] = (0, import_react6.useState)(0);
+    (0, import_react6.useEffect)(() => {
+      if (android) cap2.Plugins.App.getInfo().then((info) => {
+        const code = Number(info.build);
+        if (Number.isSafeInteger(code) && code > 0) setInstalled({ code, name: info.version });
+      }).catch(() => {
+      });
+    }, [android]);
+    (0, import_react6.useEffect)(() => {
+      let active = true;
+      const controller = new AbortController();
+      const timeout = setTimeout(() => controller.abort(), 8e3);
+      setRemote(null);
+      setState("checking");
       void (async () => {
         try {
-          const info = cap2 && cap2.Plugins && cap2.Plugins.App ? await cap2.Plugins.App.getInfo() : null;
-          setInstalled({ code: Number(info && info.build || 0), name: String(info && info.version || "1.0") });
-        } catch (error) {
-          setInstalled({ code: 0, name: "1.0" });
-        }
-        try {
-          const res = await fetch((base || "") + "/version.json?t=" + Date.now(), { cache: "no-store" });
-          if (!res.ok) throw new Error("bad status");
+          const res = await fetch(VERSION_URL, { cache: "no-store", signal: controller.signal });
+          if (!res.ok) throw new Error("Version check failed");
           const data = await res.json();
-          setRemote(data);
-          setState("ready");
-        } catch (error) {
-          setState("offline");
+          const url = new URL(data.apkUrl);
+          if (!Number.isSafeInteger(data.versionCode) || data.versionCode < 1 || typeof data.versionName !== "string" || !data.versionName || url.origin !== "https://github.com" || !url.pathname.startsWith(APK_PATH) || !url.pathname.endsWith("/app-release.apk")) {
+            throw new Error("Invalid version data");
+          }
+          if (active) {
+            setRemote(data);
+            setState("ready");
+          }
+        } catch {
+          if (active) setState("offline");
+        } finally {
+          clearTimeout(timeout);
         }
       })();
-    }, []);
-    const newer = Boolean(remote && installed && remote.versionCode > installed.code);
+      return () => {
+        active = false;
+        clearTimeout(timeout);
+        controller.abort();
+      };
+    }, [retry]);
+    const newer = Boolean(remote && remote.versionCode > installed.code);
     const install = async () => {
-      if (!remote) return;
-      const cap2 = window.Capacitor;
+      if (!remote || !newer || !android) return;
       setNote("");
       setBusy(true);
       try {
-        if (cap2 && cap2.Plugins && cap2.Plugins.ApkInstaller) {
-          await cap2.Plugins.ApkInstaller.install({ url: remote.apkUrl });
-          setNote("\u0646\u0632\u0651\u0644\u0646\u0627 \u0627\u0644\u0645\u0644\u0641 \u0648\u0641\u062A\u062D\u0646\u0627 \u0645\u062B\u0628\u0651\u062A \u0623\u0646\u062F\u0631\u0648\u064A\u062F. \u0644\u0648 \u0645\u0638\u0647\u0631\u0634\u060C \u0627\u0641\u062A\u062D \u0627\u0644\u0625\u0634\u0639\u0627\u0631.");
-        } else {
-          window.location.href = remote.apkUrl;
-          setNote("\u0628\u0646\u0646\u0632\u0651\u0644 \u0627\u0644\u0645\u0644\u0641. \u0628\u0639\u062F \u0645\u0627 \u064A\u062E\u0644\u0635 \u0627\u0641\u062A\u062D\u0647 \u0645\u0646 \u0627\u0644\u062A\u0646\u0632\u064A\u0644\u0627\u062A.");
-        }
-      } catch (error) {
-        setNote("\u0627\u0644\u062A\u0646\u0632\u064A\u0644 \u0645\u0643\u0645\u0644\u0634. \u062C\u0631\u0651\u0628 \u062A\u0627\u0646\u064A\u060C \u0623\u0648 \u0627\u0641\u062A\u062D \u0627\u0644\u0631\u0627\u0628\u0637 \u0645\u0646 \u0627\u0644\u0645\u062A\u0635\u0641\u062D.");
+        const result = await cap2.Plugins.ApkInstaller.install({ url: remote.apkUrl });
+        setNote(result.permissionNeeded ? "\u0627\u0633\u0645\u062D \u0628\u0627\u0644\u062A\u062B\u0628\u064A\u062A \u0645\u0646 \u0627\u0644\u062A\u0637\u0628\u064A\u0642 \u0641\u064A \u0625\u0639\u062F\u0627\u062F\u0627\u062A \u0623\u0646\u062F\u0631\u0648\u064A\u062F\u060C \u0648\u0628\u0639\u062F\u0647\u0627 \u0627\u0631\u062C\u0639 \u0648\u0627\u0636\u063A\u0637 \u062A\u062D\u062F\u064A\u062B \u062A\u0627\u0646\u064A." : "\u0643\u0645\u0651\u0644 \u0627\u0644\u062A\u062B\u0628\u064A\u062A \u0645\u0646 \u0634\u0627\u0634\u0629 \u0623\u0646\u062F\u0631\u0648\u064A\u062F. \u0645\u0634 \u0645\u062D\u062A\u0627\u062C \u062A\u0645\u0633\u062D \u0627\u0644\u062A\u0637\u0628\u064A\u0642.");
+      } catch {
+        setNote("\u0627\u0644\u062A\u0646\u0632\u064A\u0644 \u0645\u0643\u0645\u0644\u0634. \u062C\u0631\u0651\u0628 \u062A\u0627\u0646\u064A \u0623\u0648 \u0646\u0632\u0651\u0644 \u0627\u0644\u0645\u0644\u0641 \u0645\u0646 \u0627\u0644\u0631\u0627\u0628\u0637.");
+      } finally {
+        setBusy(false);
       }
-      setBusy(false);
     };
     return /* @__PURE__ */ (0, import_jsx_runtime6.jsxs)("div", { className: "sn-screen", children: [
       /* @__PURE__ */ (0, import_jsx_runtime6.jsxs)("div", { className: "sn-card", children: [
-        /* @__PURE__ */ (0, import_jsx_runtime6.jsx)("p", { className: "sn-card-title", children: "\u0627\u0644\u0625\u0635\u062F\u0627\u0631 \u0627\u0644\u0645\u062B\u0628\u062A" }),
-        /* @__PURE__ */ (0, import_jsx_runtime6.jsx)("p", { className: "sn-card-meta", children: installed ? "\u0627\u0644\u0625\u0635\u062F\u0627\u0631 " + installed.name + " (\u0628\u0646\u0627\u0621 " + installed.code + ")" : "\u0628\u0646\u062C\u064A\u0628 \u0628\u064A\u0627\u0646\u0627\u062A \u0627\u0644\u0625\u0635\u062F\u0627\u0631\u2026" }),
+        /* @__PURE__ */ (0, import_jsx_runtime6.jsx)("p", { className: "sn-card-title", children: android ? "\u0627\u0644\u0625\u0635\u062F\u0627\u0631 \u0627\u0644\u0645\u062B\u0628\u062A" : "\u0646\u0633\u062E\u0629 \u0627\u0644\u0648\u064A\u0628" }),
+        android ? /* @__PURE__ */ (0, import_jsx_runtime6.jsxs)("p", { className: "sn-card-meta", children: [
+          "\u0627\u0644\u0625\u0635\u062F\u0627\u0631 ",
+          installed.name,
+          " (\u0628\u0646\u0627\u0621 ",
+          installed.code,
+          ")"
+        ] }) : null,
         remote ? /* @__PURE__ */ (0, import_jsx_runtime6.jsxs)("p", { className: "sn-card-meta", children: [
-          "\u0623\u062D\u062F\u062B \u0625\u0635\u062F\u0627\u0631 \u0645\u062A\u0627\u062D: ",
+          "\u0623\u062D\u062F\u062B \u0625\u0635\u062F\u0627\u0631 \u0623\u0646\u062F\u0631\u0648\u064A\u062F: ",
           remote.versionName,
           " (\u0628\u0646\u0627\u0621 ",
           remote.versionCode,
@@ -17748,22 +17779,26 @@ Error generating stack: ` + i.message + `
         ] }) : null
       ] }),
       state === "checking" ? /* @__PURE__ */ (0, import_jsx_runtime6.jsx)(Loading, { label: "\u0628\u0646\u062A\u0623\u0643\u062F \u0645\u0646 \u0627\u0644\u062A\u062D\u062F\u064A\u062B\u2026" }) : null,
-      state === "offline" ? /* @__PURE__ */ (0, import_jsx_runtime6.jsx)(Notice, { tone: "warn", icon: "alert", children: "\u0645\u0634 \u0642\u0627\u062F\u0631\u064A\u0646 \u0646\u0648\u0635\u0644 \u0644\u0633\u064A\u0631\u0641\u0631 \u0627\u0644\u062A\u062D\u062F\u064A\u062B \u062F\u0644\u0648\u0642\u062A\u064A. \u0627\u0644\u062A\u0637\u0628\u064A\u0642 \u0634\u063A\u0627\u0644 \u0639\u0627\u062F\u064A\u060C \u062C\u0631\u0651\u0628 \u062A\u0627\u0646\u064A \u0628\u0639\u062F\u064A\u0646." }) : null,
-      state === "ready" && newer ? /* @__PURE__ */ (0, import_jsx_runtime6.jsxs)("div", { children: [
+      state === "offline" ? /* @__PURE__ */ (0, import_jsx_runtime6.jsxs)(import_jsx_runtime6.Fragment, { children: [
+        /* @__PURE__ */ (0, import_jsx_runtime6.jsx)(Notice, { tone: "warn", icon: "alert", children: "\u0645\u0634 \u0642\u0627\u062F\u0631\u064A\u0646 \u0646\u062A\u0623\u0643\u062F \u0645\u0646 \u0627\u0644\u062A\u062D\u062F\u064A\u062B \u062F\u0644\u0648\u0642\u062A\u064A. \u062A\u0642\u062F\u0631 \u062A\u0633\u062A\u062E\u062F\u0645 \u0627\u0644\u062A\u0637\u0628\u064A\u0642 \u0639\u0627\u062F\u064A." }),
+        /* @__PURE__ */ (0, import_jsx_runtime6.jsx)("button", { type: "button", className: "sn-btn is-ghost is-block", onClick: () => setRetry(retry + 1), children: "\u062C\u0631\u0651\u0628 \u062A\u0627\u0646\u064A" })
+      ] }) : null,
+      state === "ready" && android && newer ? /* @__PURE__ */ (0, import_jsx_runtime6.jsxs)("div", { children: [
         /* @__PURE__ */ (0, import_jsx_runtime6.jsxs)(Notice, { tone: "note", icon: "refresh", children: [
           "\u0641\u064A\u0647 \u0625\u0635\u062F\u0627\u0631 \u0623\u062D\u062F\u062B (",
-          remote ? remote.versionName : "",
-          "). \u0646\u0632\u0651\u0644\u0647 \u0648\u0633\u064A\u0628\u0647 \u064A\u062B\u0628\u0651\u062A \u0646\u0641\u0633\u0647 \u0641\u0648\u0642 \u0627\u0644\u0646\u0633\u062E\u0629 \u0627\u0644\u062D\u0627\u0644\u064A\u0629\u060C \u0648\u0643\u0644 \u0628\u064A\u0627\u0646\u0627\u062A\u0643 \u0647\u062A\u0641\u0636\u0644 \u0632\u064A \u0645\u0627 \u0647\u064A."
+          remote?.versionName,
+          "). \u062B\u0628\u0651\u062A\u0647 \u0641\u0648\u0642 \u0627\u0644\u0646\u0633\u062E\u0629 \u0627\u0644\u062D\u0627\u0644\u064A\u0629 \u0645\u0646 \u063A\u064A\u0631 \u0645\u0627 \u062A\u0645\u0633\u062D\u0647\u0627."
         ] }),
         /* @__PURE__ */ (0, import_jsx_runtime6.jsx)("button", { type: "button", className: "sn-btn is-primary is-block", disabled: busy, onClick: () => void install(), children: busy ? "\u0628\u0646\u0646\u0632\u0651\u0644\u2026" : "\u062A\u062D\u062F\u064A\u062B" })
       ] }) : null,
-      state === "ready" && !newer ? /* @__PURE__ */ (0, import_jsx_runtime6.jsx)(Notice, { tone: "note", icon: "check", children: "\u0625\u0646\u062A \u0639\u0644\u0649 \u0623\u062D\u062F\u062B \u0625\u0635\u062F\u0627\u0631. \u0645\u0641\u064A\u0634 \u062A\u062D\u062F\u064A\u062B \u0645\u0637\u0644\u0648\u0628." }) : null,
-      note ? /* @__PURE__ */ (0, import_jsx_runtime6.jsx)("p", { className: "sn-note", children: note }) : null
+      state === "ready" && android && !newer ? /* @__PURE__ */ (0, import_jsx_runtime6.jsx)(Notice, { tone: "note", icon: "check", children: "\u0625\u0646\u062A \u0639\u0644\u0649 \u0623\u062D\u062F\u062B \u0625\u0635\u062F\u0627\u0631. \u0645\u0641\u064A\u0634 \u062A\u062D\u062F\u064A\u062B \u0645\u0637\u0644\u0648\u0628." }) : null,
+      note ? /* @__PURE__ */ (0, import_jsx_runtime6.jsx)("p", { className: "sn-note", role: "status", children: note }) : null,
+      remote && (!android || newer && note) ? /* @__PURE__ */ (0, import_jsx_runtime6.jsx)("a", { className: "sn-btn is-ghost is-block", href: remote.apkUrl, target: "_blank", rel: "noreferrer", children: "\u062A\u0646\u0632\u064A\u0644 \u0645\u0644\u0641 \u0623\u0646\u062F\u0631\u0648\u064A\u062F" }) : null
     ] });
   }
 
   // src/screens/pharmacy.tsx
-  var import_react6 = __toESM(require_react());
+  var import_react7 = __toESM(require_react());
   var import_jsx_runtime7 = __toESM(require_jsx_runtime());
   function stepLabel2(status, pickup) {
     if (status === "out") return pickup ? "\u062C\u0627\u0647\u0632 \u0644\u0644\u0627\u0633\u062A\u0644\u0627\u0645" : "\u0641\u064A \u0627\u0644\u0637\u0631\u064A\u0642";
@@ -17906,7 +17941,7 @@ Error generating stack: ` + i.message + `
   }
   function PharmacyOrders() {
     const s = useStore();
-    const [filter, setFilter] = (0, import_react6.useState)("open");
+    const [filter, setFilter] = (0, import_react7.useState)("open");
     const list = s.allOrders.filter((o) => {
       if (filter === "all") return true;
       if (filter === "open") return o.status !== "delivered" && o.status !== "cancelled";
@@ -17964,9 +17999,9 @@ Error generating stack: ` + i.message + `
   }
   function Pricing({ id: id2 }) {
     const s = useStore();
-    const [query, setQuery] = (0, import_react6.useState)("");
-    const [lines, setLines] = (0, import_react6.useState)([]);
-    const [reply, setReply] = (0, import_react6.useState)("");
+    const [query, setQuery] = (0, import_react7.useState)("");
+    const [lines, setLines] = (0, import_react7.useState)([]);
+    const [reply, setReply] = (0, import_react7.useState)("");
     const options = s.catalog.filter((p) => p.active !== false && (query.trim() ? (p.name + " " + p.ing).indexOf(query.trim()) >= 0 : true)).slice(0, 4);
     const total = lines.reduce((sum, line) => sum + (s.byId[line.pid] ? s.byId[line.pid].price * line.qty : 0), 0);
     return /* @__PURE__ */ (0, import_jsx_runtime7.jsxs)("div", { className: "sn-form", children: [
@@ -18030,7 +18065,7 @@ Error generating stack: ` + i.message + `
   }
   function PharmacyRx() {
     const s = useStore();
-    const [openId, setOpenId] = (0, import_react6.useState)("");
+    const [openId, setOpenId] = (0, import_react7.useState)("");
     const pending = s.allRx.filter((r) => r.status === "pending");
     const rest = s.allRx.filter((r) => r.status !== "pending");
     return /* @__PURE__ */ (0, import_jsx_runtime7.jsxs)("div", { className: "sn-screen", children: [
@@ -18082,12 +18117,12 @@ Error generating stack: ` + i.message + `
   }
   function PharmacyProducts() {
     const s = useStore();
-    const [query, setQuery] = (0, import_react6.useState)("");
-    const [editId, setEditId] = (0, import_react6.useState)("");
-    const [price, setPrice] = (0, import_react6.useState)("");
-    const [stock, setStock] = (0, import_react6.useState)("");
-    const [adding, setAdding] = (0, import_react6.useState)(false);
-    const [form, setForm] = (0, import_react6.useState)({ name: "", ing: "", price: "", stock: "", cat: "pain", form: "\u0623\u0642\u0631\u0627\u0635", pack: "20 \u0642\u0631\u0635" });
+    const [query, setQuery] = (0, import_react7.useState)("");
+    const [editId, setEditId] = (0, import_react7.useState)("");
+    const [price, setPrice] = (0, import_react7.useState)("");
+    const [stock, setStock] = (0, import_react7.useState)("");
+    const [adding, setAdding] = (0, import_react7.useState)(false);
+    const [form, setForm] = (0, import_react7.useState)({ name: "", ing: "", price: "", stock: "", cat: "pain", form: "\u0623\u0642\u0631\u0627\u0635", pack: "20 \u0642\u0631\u0635" });
     const list = s.catalog.filter((p) => query.trim() ? (p.name + " " + p.ing).indexOf(query.trim()) >= 0 : true);
     const startEdit = (p) => {
       setEditId(p.id);
@@ -18181,11 +18216,11 @@ Error generating stack: ` + i.message + `
   }
   function PharmacyChat({ owner }) {
     const s = useStore();
-    const [draft, setDraft] = (0, import_react6.useState)("");
-    const end = (0, import_react6.useRef)(null);
+    const [draft, setDraft] = (0, import_react7.useState)("");
+    const end = (0, import_react7.useRef)(null);
     const thread = owner ? s.threads.find((t) => t.owner === owner) : null;
     const msgs = thread ? thread.msgs : [];
-    (0, import_react6.useEffect)(() => {
+    (0, import_react7.useEffect)(() => {
       if (end.current) end.current.scrollIntoView({ block: "nearest" });
     }, [msgs.length]);
     if (!owner) {
@@ -18254,10 +18289,10 @@ Error generating stack: ` + i.message + `
   function PharmacyLogin() {
     const s = useStore();
     const nav = useNavigate();
-    const [phone, setPhone] = (0, import_react6.useState)("");
-    const [pass, setPass] = (0, import_react6.useState)("");
-    const [error, setError] = (0, import_react6.useState)("");
-    const [busy, setBusy] = (0, import_react6.useState)(false);
+    const [phone, setPhone] = (0, import_react7.useState)("");
+    const [pass, setPass] = (0, import_react7.useState)("");
+    const [error, setError] = (0, import_react7.useState)("");
+    const [busy, setBusy] = (0, import_react7.useState)(false);
     const withPassword = async () => {
       setError("");
       setBusy(true);

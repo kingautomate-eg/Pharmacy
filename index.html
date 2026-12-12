@@ -21,6 +21,7 @@
     var params = new URLSearchParams(location.search);
     var deep = params.get('p');
     if (deep) route = decodeURIComponent(deep);
+    window.pharmacyStandaloneBase = prefix;
     window.instinctFile = {
       base: prefix,
       initialRoute: route + location.search,
