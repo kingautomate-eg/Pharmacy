@@ -57,6 +57,11 @@ jobs:
           text = open(path).read()
           if 'signingConfigs.release' in text:
               raise SystemExit(0)
+          # Patch the release build type first, while "release {" still means the buildType.
+          i = text.index('buildTypes')
+          head, tail = text[:i], text[i:]
+          tail = re.sub(r'release\s*\{', 'release {\n            signingConfig signingConfigs.release\n            minifyEnabled true\n            shrinkResources true', tail, count=1)
+          text = head + tail
           block = """android {
               signingConfigs {
                   release {
@@ -67,10 +72,14 @@ jobs:
                   }
               }"""
           text = text.replace('android {', block, 1)
-          text = re.sub(r'release\s*\{', 'release {\n            signingConfig signingConfigs.release\n            minifyEnabled true\n            shrinkResources true', text, count=1)
           open(path, 'w').write(text)
-          print(text[text.index('signingConfigs'):text.index('signingConfigs') + 260])
+          print('patched')
           PY
+          echo "" >> android/app/proguard-rules.pro
+          echo "# Capacitor plugins are reached by reflection, so keep them." >> android/app/proguard-rules.pro
+          echo "-keep class com.getcapacitor.** { *; }" >> android/app/proguard-rules.pro
+          echo "-keep @com.getcapacitor.annotation.CapacitorPlugin class * { *; }" >> android/app/proguard-rules.pro
+          echo "-keep class com.capacitorjs.plugins.** { *; }" >> android/app/proguard-rules.pro
 
       - name: Build the release APK
         env:
