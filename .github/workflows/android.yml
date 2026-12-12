@@ -57,7 +57,7 @@ jobs:
               print(path, open(path).read().strip().splitlines()[-2:])
           p = 'android/app/build.gradle'
           t = open(p).read()
-          t = re.sub(r'versionCode\s+\d+', 'versionCode 2', t)
+          t = re.sub(r'versionCode\s+\d+', 'versionCode 3', t)
           t = re.sub(r'versionName\s+"[^"]*"', 'versionName "1.1"', t)
           open(p, 'w').write(t)
           print('version set')
@@ -84,6 +84,37 @@ jobs:
           for name in ('ic_launcher.xml', 'ic_launcher_round.xml'):
               open(os.path.join(anydpi, name), 'w').write(adaptive)
           print('icons installed from icon-1024.png')
+          PY
+
+      - name: Add the in-app update installer
+        run: |
+          python3 - <<'PY'
+          import base64, os, re
+          base = 'android/app/src/main/java/com/elnour/pharmacy'
+          os.makedirs(base, exist_ok=True)
+          open(os.path.join(base, 'ApkInstallerPlugin.java'), 'wb').write(base64.b64decode('cGFja2FnZSBjb20uZWxub3VyLnBoYXJtYWN5OwoKaW1wb3J0IGFuZHJvaWQuY29udGVudC5Db250ZXh0OwppbXBvcnQgYW5kcm9pZC5jb250ZW50LkludGVudDsKaW1wb3J0IGFuZHJvaWQubmV0LlVyaTsKaW1wb3J0IGFuZHJvaWR4LmNvcmUuY29udGVudC5GaWxlUHJvdmlkZXI7CmltcG9ydCBjb20uZ2V0Y2FwYWNpdG9yLkpTT2JqZWN0OwppbXBvcnQgY29tLmdldGNhcGFjaXRvci5QbHVnaW47CmltcG9ydCBjb20uZ2V0Y2FwYWNpdG9yLlBsdWdpbkNhbGw7CmltcG9ydCBjb20uZ2V0Y2FwYWNpdG9yLlBsdWdpbk1ldGhvZDsKaW1wb3J0IGNvbS5nZXRjYXBhY2l0b3IuYW5ub3RhdGlvbi5DYXBhY2l0b3JQbHVnaW47CgppbXBvcnQgamF2YS5pby5GaWxlOwppbXBvcnQgamF2YS5pby5GaWxlT3V0cHV0U3RyZWFtOwppbXBvcnQgamF2YS5pby5JbnB1dFN0cmVhbTsKaW1wb3J0IGphdmEubmV0Lkh0dHBVUkxDb25uZWN0aW9uOwppbXBvcnQgamF2YS5uZXQuVVJMOwoKQENhcGFjaXRvclBsdWdpbihuYW1lID0gIkFwa0luc3RhbGxlciIpCnB1YmxpYyBjbGFzcyBBcGtJbnN0YWxsZXJQbHVnaW4gZXh0ZW5kcyBQbHVnaW4gewoKICAgIEBQbHVnaW5NZXRob2QKICAgIHB1YmxpYyB2b2lkIGluc3RhbGwoUGx1Z2luQ2FsbCBjYWxsKSB7CiAgICAgICAgZmluYWwgU3RyaW5nIHVybCA9IGNhbGwuZ2V0U3RyaW5nKCJ1cmwiKTsKICAgICAgICBpZiAodXJsID09IG51bGwgfHwgdXJsLmlzRW1wdHkoKSkgewogICAgICAgICAgICBjYWxsLnJlamVjdCgidXJsIGlzIHJlcXVpcmVkIik7CiAgICAgICAgICAgIHJldHVybjsKICAgICAgICB9CiAgICAgICAgZmluYWwgQ29udGV4dCBjdHggPSBnZXRDb250ZXh0KCk7CiAgICAgICAgbmV3IFRocmVhZChuZXcgUnVubmFibGUoKSB7CiAgICAgICAgICAgIEBPdmVycmlkZQogICAgICAgICAgICBwdWJsaWMgdm9pZCBydW4oKSB7CiAgICAgICAgICAgICAgICB0cnkgewogICAgICAgICAgICAgICAgICAgIEZpbGUgZGlyID0gbmV3IEZpbGUoY3R4LmdldEV4dGVybmFsRmlsZXNEaXIobnVsbCksICJ1cGRhdGVzIik7CiAgICAgICAgICAgICAgICAgICAgaWYgKCFkaXIuZXhpc3RzKCkpIGRpci5ta2RpcnMoKTsKICAgICAgICAgICAgICAgICAgICBGaWxlIGFwayA9IG5ldyBGaWxlKGRpciwgInVwZGF0ZS5hcGsiKTsKICAgICAgICAgICAgICAgICAgICBIdHRwVVJMQ29ubmVjdGlvbiBjb25uID0gKEh0dHBVUkxDb25uZWN0aW9uKSBuZXcgVVJMKHVybCkub3BlbkNvbm5lY3Rpb24oKTsKICAgICAgICAgICAgICAgICAgICBjb25uLnNldEluc3RhbmNlRm9sbG93UmVkaXJlY3RzKHRydWUpOwogICAgICAgICAgICAgICAgICAgIGNvbm4uc2V0Q29ubmVjdFRpbWVvdXQoMjAwMDApOwogICAgICAgICAgICAgICAgICAgIGNvbm4uc2V0UmVhZFRpbWVvdXQoNjAwMDApOwogICAgICAgICAgICAgICAgICAgIGNvbm4uY29ubmVjdCgpOwogICAgICAgICAgICAgICAgICAgIElucHV0U3RyZWFtIGluID0gY29ubi5nZXRJbnB1dFN0cmVhbSgpOwogICAgICAgICAgICAgICAgICAgIEZpbGVPdXRwdXRTdHJlYW0gb3V0ID0gbmV3IEZpbGVPdXRwdXRTdHJlYW0oYXBrKTsKICAgICAgICAgICAgICAgICAgICBieXRlW10gYnVmID0gbmV3IGJ5dGVbODE5Ml07CiAgICAgICAgICAgICAgICAgICAgaW50IG47CiAgICAgICAgICAgICAgICAgICAgd2hpbGUgKChuID0gaW4ucmVhZChidWYpKSA+IDApIG91dC53cml0ZShidWYsIDAsIG4pOwogICAgICAgICAgICAgICAgICAgIG91dC5jbG9zZSgpOwogICAgICAgICAgICAgICAgICAgIGluLmNsb3NlKCk7CiAgICAgICAgICAgICAgICAgICAgVXJpIHVyaSA9IEZpbGVQcm92aWRlci5nZXRVcmlGb3JGaWxlKGN0eCwgY3R4LmdldFBhY2thZ2VOYW1lKCkgKyAiLmZpbGVwcm92aWRlciIsIGFwayk7CiAgICAgICAgICAgICAgICAgICAgSW50ZW50IGkgPSBuZXcgSW50ZW50KEludGVudC5BQ1RJT05fVklFVyk7CiAgICAgICAgICAgICAgICAgICAgaS5zZXREYXRhQW5kVHlwZSh1cmksICJhcHBsaWNhdGlvbi92bmQuYW5kcm9pZC5wYWNrYWdlLWFyY2hpdmUiKTsKICAgICAgICAgICAgICAgICAgICBpLmFkZEZsYWdzKEludGVudC5GTEFHX0dSQU5UX1JFQURfVVJJX1BFUk1JU1NJT04pOwogICAgICAgICAgICAgICAgICAgIGkuYWRkRmxhZ3MoSW50ZW50LkZMQUdfQUNUSVZJVFlfTkVXX1RBU0spOwogICAgICAgICAgICAgICAgICAgIGN0eC5zdGFydEFjdGl2aXR5KGkpOwogICAgICAgICAgICAgICAgICAgIEpTT2JqZWN0IHJldCA9IG5ldyBKU09iamVjdCgpOwogICAgICAgICAgICAgICAgICAgIHJldC5wdXQoInN0YXJ0ZWQiLCB0cnVlKTsKICAgICAgICAgICAgICAgICAgICBjYWxsLnJlc29sdmUocmV0KTsKICAgICAgICAgICAgICAgIH0gY2F0Y2ggKEV4Y2VwdGlvbiBlKSB7CiAgICAgICAgICAgICAgICAgICAgY2FsbC5yZWplY3QoU3RyaW5nLnZhbHVlT2YoZS5nZXRNZXNzYWdlKCkpKTsKICAgICAgICAgICAgICAgIH0KICAgICAgICAgICAgfQogICAgICAgIH0pLnN0YXJ0KCk7CiAgICB9Cn0K'))
+          xml_dir = 'android/app/src/main/res/xml'
+          os.makedirs(xml_dir, exist_ok=True)
+          open(os.path.join(xml_dir, 'file_paths.xml'), 'wb').write(base64.b64decode('PD94bWwgdmVyc2lvbj0iMS4wIiBlbmNvZGluZz0idXRmLTgiPz4KPHBhdGhzIHhtbG5zOmFuZHJvaWQ9Imh0dHA6Ly9zY2hlbWFzLmFuZHJvaWQuY29tL2Fway9yZXMvYW5kcm9pZCI+CiAgICA8ZXh0ZXJuYWwtZmlsZXMtcGF0aCBuYW1lPSJ1cGRhdGVzIiBwYXRoPSJ1cGRhdGVzLyIgLz4KPC9wYXRocz4K'))
+          main = os.path.join(base, 'MainActivity.java')
+          text = open(main).read()
+          if 'ApkInstallerPlugin' not in text:
+              text = text.replace('public class MainActivity extends BridgeActivity {',
+                                  'public class MainActivity extends BridgeActivity {\n    @Override\n    public void onCreate(android.os.Bundle savedInstanceState) {\n        registerPlugin(ApkInstallerPlugin.class);\n        super.onCreate(savedInstanceState);\n    }')
+              open(main, 'w').write(text)
+          manifest = 'android/app/src/main/AndroidManifest.xml'
+          m = open(manifest).read()
+          if 'REQUEST_INSTALL_PACKAGES' not in m:
+              m = m.replace('<application', '<uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />\n    <application', 1)
+          if 'fileprovider' not in m:
+              provider = ('<provider\n            android:name="androidx.core.content.FileProvider"\n'
+                          '            android:authorities="${applicationId}.fileprovider"\n'
+                          '            android:exported="false"\n            android:grantUriPermissions="true">\n'
+                          '            <meta-data\n                android:name="android.support.FILE_PROVIDER_PATHS"\n'
+                          '                android:resource="@xml/file_paths" />\n        </provider>\n    </application>')
+              m = m.replace('</application>', provider, 1)
+          open(manifest, 'w').write(m)
+          print('installer plugin added')
           PY
 
       - name: Write the release keystore
