@@ -72,6 +72,7 @@ jobs:
                   }
               }"""
           text = text.replace('android {', block, 1)
+          text = text.replace('minifyEnabled false', 'minifyEnabled true')
           open(path, 'w').write(text)
           print('patched')
           PY
