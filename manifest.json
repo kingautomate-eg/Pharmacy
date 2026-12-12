@@ -1,0 +1,11 @@
+{
+  "name": "Pharmacy",
+  "short_name": "Pharmacy",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#0A2342",
+  "lang": "ar",
+  "dir": "rtl"
+}
