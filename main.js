@@ -16528,12 +16528,14 @@ Error generating stack: ` + i.message + `
     const [adding, setAdding] = (0, import_react3.useState)(false);
     const [form, setForm] = (0, import_react3.useState)({ label: "\u0627\u0644\u0628\u064A\u062A", area: "", street: "", details: "", phone: "" });
     const [error, setError] = (0, import_react3.useState)("");
+    const [placing, setPlacing] = (0, import_react3.useState)(false);
     const addr = s.addrs.find((a) => a.id === s.cart.addr) || s.addrs.find((a) => a.def) || s.addrs[0];
     (0, import_react3.useEffect)(() => {
       if (!s.cart.slot && slots.length) s.setCart({ slot: slots[0].id });
       if (!s.cart.addr && addr) s.setCart({ addr: addr.id });
     }, [s.cart.slot, s.cart.addr, addr, slots.length]);
     if (!s.ready) return /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(Loading, { label: "\u0628\u0646\u062C\u0647\u0632 \u0627\u0644\u0633\u0644\u0629\u2026" });
+    if (placing) return /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(Loading, { label: "\u0628\u0646\u0633\u062C\u0644 \u0637\u0644\u0628\u0643\u2026" });
     if (!s.cartLines.length) {
       return /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(Empty, { icon: "cart", title: "\u0645\u0641\u064A\u0634 \u0623\u0635\u0646\u0627\u0641 \u0646\u0643\u0645\u0644 \u0628\u064A\u0647\u0627", body: "\u0627\u0644\u0633\u0644\u0629 \u0641\u0627\u0636\u064A\u0629\u060C \u0636\u064A\u0641 \u062F\u0648\u0627 \u0627\u0644\u0623\u0648\u0644 \u0648\u0628\u0639\u062F\u064A\u0646 \u0643\u0645\u0651\u0644 \u0627\u0644\u0637\u0644\u0628.", action: /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(Link, { to: "/search", className: "sn-btn is-primary", children: "\u062F\u0648\u0651\u0631" }) });
     }
@@ -16551,9 +16553,14 @@ Error generating stack: ` + i.message + `
         setError("\u0627\u062E\u062A\u0627\u0631 \u0645\u064A\u0639\u0627\u062F \u0627\u0644\u062A\u0648\u0635\u064A\u0644");
         return;
       }
+      setPlacing(true);
       const result = await s.placeOrder();
       s.toast(result.msg);
-      if (result.ok && result.id) nav("/orders/" + result.id);
+      if (result.ok && result.id) {
+        nav("/orders/" + result.id);
+        return;
+      }
+      setPlacing(false);
     };
     return /* @__PURE__ */ (0, import_jsx_runtime4.jsxs)("div", { className: "sn-screen", children: [
       /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(
@@ -16752,6 +16759,17 @@ Error generating stack: ` + i.message + `
     const s = useStore();
     const order = s.order(id2);
     if (!s.ready) return /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(Loading, { label: "\u0628\u0646\u062C\u0647\u0632 \u0627\u0644\u0637\u0644\u0628\u2026" });
+    if (!s.user) {
+      return /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(
+        Empty,
+        {
+          icon: "user",
+          title: "\u0633\u062C\u0651\u0644 \u062F\u062E\u0648\u0644 \u062A\u0634\u0648\u0641 \u0627\u0644\u0637\u0644\u0628",
+          body: "\u062A\u0641\u0627\u0635\u064A\u0644 \u0627\u0644\u0637\u0644\u0628 \u0628\u062A\u0641\u062A\u062D \u0639\u0644\u0649 \u062D\u0633\u0627\u0628\u0643\u060C \u0648\u0633\u062C\u0651\u0644 \u062F\u062E\u0648\u0644\u0643 \u0628\u064A\u0631\u062C\u0651\u0639\u0643 \u0644\u0646\u0641\u0633 \u0627\u0644\u0637\u0644\u0628.",
+          action: /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(Link, { to: "/auth?next=/orders/" + id2, className: "sn-btn is-primary", children: "\u0633\u062C\u0651\u0644 \u062F\u062E\u0648\u0644" })
+        }
+      );
+    }
     if (!order) return /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(Empty, { icon: "box", title: "\u0627\u0644\u0637\u0644\u0628 \u0645\u0634 \u0645\u0648\u062C\u0648\u062F", body: "\u064A\u0645\u0643\u0646 \u0627\u062A\u062D\u0630\u0641 \u0645\u0639 \u062D\u0633\u0627\u0628 \u0642\u062F\u064A\u0645.", action: /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(Link, { to: "/orders", className: "sn-btn is-primary", children: "\u0643\u0644 \u0627\u0644\u0637\u0644\u0628\u0627\u062A" }) });
     const steps = ["placed", "confirmed", "preparing", "out", "delivered"];
     const current = steps.indexOf(order.status);
