@@ -15014,6 +15014,20 @@ Error generating stack: ` + i.message + `
     }, [savedState.ready, saved, reload]);
     const user = profile ? { id: profile.id, name: profile.name, phone: profile.phone, email: profile.email, role: profile.role } : null;
     const isStaff = Boolean(profile && profile.role === "staff");
+    (0, import_react.useEffect)(() => {
+      if (!profile || profile.role !== "customer") return;
+      const record = () => {
+        if (document.visibilityState !== "hidden" && currentSession()?.user_id === profile.id) void rpc("record_customer_use").catch(() => {
+        });
+      };
+      record();
+      document.addEventListener("visibilitychange", record);
+      const tick = window.setInterval(record, 3e5);
+      return () => {
+        document.removeEventListener("visibilitychange", record);
+        window.clearInterval(tick);
+      };
+    }, [profile?.id, profile?.role]);
     const staffName = isStaff && profile ? profile.name : "\u062F. \u0645\u0646\u0649 \u0639\u0628\u062F \u0627\u0644\u0644\u0647";
     const ownerId = profile ? profile.id : "guest";
     const catalog = products;
@@ -17281,6 +17295,7 @@ Error generating stack: ` + i.message + `
         /* @__PURE__ */ (0, import_jsx_runtime6.jsx)("button", { type: "button", className: "sn-btn is-primary is-block", onClick: () => void submit(), disabled: busy, children: busy ? "\u0644\u062D\u0638\u0629..." : mode === "up" ? "\u0627\u0639\u0645\u0644 \u0627\u0644\u062D\u0633\u0627\u0628" : "\u0627\u062F\u062E\u0644" })
       ] }),
       /* @__PURE__ */ (0, import_jsx_runtime6.jsx)("p", { className: "sn-note", children: "\u062D\u0633\u0627\u0628\u0643 \u0645\u062D\u0641\u0648\u0638 \u0639\u0644\u0649 \u0627\u0644\u0633\u064A\u0631\u0641\u0631 \u0628\u0643\u0644\u0645\u0629 \u0633\u0631 \u0645\u0634\u0641\u0631\u0629\u060C \u0648\u0637\u0644\u0628\u0627\u062A\u0643 \u0648\u0639\u0646\u0627\u0648\u064A\u0646\u0643 \u0648\u0631\u0648\u0634\u062A\u0627\u062A\u0643 \u0628\u062A\u0641\u0636\u0644 \u0645\u0639\u0627\u0643 \u0639\u0644\u0649 \u0623\u064A \u062C\u0647\u0627\u0632 \u062A\u062F\u062E\u0644 \u0645\u0646\u0647." }),
+      /* @__PURE__ */ (0, import_jsx_runtime6.jsx)("p", { className: "sn-note", children: "\u0645\u0639 \u062D\u0633\u0627\u0628\u0643\u060C \u0635\u0627\u062D\u0628 \u0627\u0644\u062A\u0637\u0628\u064A\u0642 \u064A\u0642\u062F\u0631 \u064A\u0634\u0648\u0641 \u0627\u0644\u0627\u0633\u0645 \u0648\u0631\u0642\u0645 \u0627\u0644\u0645\u0648\u0628\u0627\u064A\u0644\u060C \u0623\u0648\u0644 \u0648\u0622\u062E\u0631 \u0627\u0633\u062A\u062E\u062F\u0627\u0645 \u0645\u0633\u062C\u0651\u0644\u060C \u0648\u0647\u0644 \u0639\u0645\u0644\u062A \u0637\u0644\u0628. \u0645\u0634 \u0628\u0646\u0633\u062C\u0644 \u0627\u0644\u0632\u064A\u0627\u0631\u0627\u062A \u0645\u0646 \u063A\u064A\u0631 \u062D\u0633\u0627\u0628 \u0641\u064A \u0644\u0648\u062D\u0629 \u0627\u0644\u062A\u062C\u0631\u0628\u0629." }),
       /* @__PURE__ */ (0, import_jsx_runtime6.jsx)(Link, { to: "/pharmacy/login", className: "sn-link is-block-center", children: "\u062F\u062E\u0648\u0644 \u0641\u0631\u064A\u0642 \u0627\u0644\u0635\u064A\u062F\u0644\u064A\u0629" })
     ] });
   }
@@ -17698,7 +17713,7 @@ Error generating stack: ` + i.message + `
   }
   var VERSION_URL = "https://kingautomate-eg.github.io/Pharmacy/version.json";
   var APK_PATH = "/kingautomate-eg/Pharmacy/releases/download/";
-  var BUNDLED_VERSION = { code: 3, name: "1.1" };
+  var BUNDLED_VERSION = { code: 4, name: "1.2" };
   function Update() {
     const cap2 = window.Capacitor;
     const android = cap2?.getPlatform?.() === "android";
@@ -17807,6 +17822,18 @@ Error generating stack: ` + i.message + `
   function PharmacyHome() {
     const s = useStore();
     const nav = useNavigate();
+    const [owner, setOwner] = (0, import_react7.useState)(false);
+    (0, import_react7.useEffect)(() => {
+      let mounted = true;
+      setOwner(false);
+      if (s.isStaff && s.user?.id) void rpc("is_pharmacy_owner").then((result) => {
+        if (mounted) setOwner(result === true);
+      }).catch(() => {
+      });
+      return () => {
+        mounted = false;
+      };
+    }, [s.isStaff, s.user?.id]);
     const today = dayKey(Date.now());
     const todayOrders = s.allOrders.filter((o) => dayKey(o.at) === today && o.status !== "cancelled");
     const revenue = todayOrders.reduce((sum, o) => sum + o.total, 0);
@@ -17865,6 +17892,11 @@ Error generating stack: ` + i.message + `
         ] })
       ] }),
       /* @__PURE__ */ (0, import_jsx_runtime7.jsxs)("div", { className: "sn-quick is-two", children: [
+        owner ? /* @__PURE__ */ (0, import_jsx_runtime7.jsxs)(Link, { to: "/pharmacy/testers", className: "sn-quick-card", children: [
+          /* @__PURE__ */ (0, import_jsx_runtime7.jsx)("span", { className: "sn-quick-ic", children: /* @__PURE__ */ (0, import_jsx_runtime7.jsx)(Icon, { name: "users", size: 19 }) }),
+          /* @__PURE__ */ (0, import_jsx_runtime7.jsx)("span", { className: "sn-quick-t", children: "\u0645\u064A\u0646 \u062C\u0631\u0651\u0628 \u0627\u0644\u062A\u0637\u0628\u064A\u0642" }),
+          /* @__PURE__ */ (0, import_jsx_runtime7.jsx)("span", { className: "sn-quick-s", children: "\u0644\u0635\u0627\u062D\u0628 \u0627\u0644\u062A\u0637\u0628\u064A\u0642 \u0641\u0642\u0637" })
+        ] }) : null,
         /* @__PURE__ */ (0, import_jsx_runtime7.jsxs)(Link, { to: "/pharmacy/orders", className: "sn-quick-card", children: [
           /* @__PURE__ */ (0, import_jsx_runtime7.jsx)("span", { className: "sn-quick-ic", children: /* @__PURE__ */ (0, import_jsx_runtime7.jsx)(Icon, { name: "box", size: 19 }) }),
           /* @__PURE__ */ (0, import_jsx_runtime7.jsx)("span", { className: "sn-quick-t", children: "\u0627\u0644\u0637\u0644\u0628\u0627\u062A" }),
@@ -18421,6 +18453,55 @@ Error generating stack: ` + i.message + `
       ] })
     ] });
   }
+  var cairoTime = new Intl.DateTimeFormat("ar-EG", { timeZone: "Africa/Cairo", dateStyle: "medium", timeStyle: "short" });
+  function PharmacyTesters() {
+    const s = useStore();
+    const [result, setResult] = (0, import_react7.useState)(null);
+    const [page, setPage] = (0, import_react7.useState)(0);
+    const user = s.user?.id || "";
+    (0, import_react7.useEffect)(() => {
+      let active = true;
+      if (s.isStaff && user) void rpc("pharmacy_testers", { p_limit: 26, p_offset: 25 * page }).then((rows) => {
+        if (active) setResult({ user, rows, page, state: "ready" });
+      }).catch((error) => {
+        if (active) setResult({ user, rows: [], page, state: error?.code === "42501" ? "denied" : "error" });
+      });
+      return () => {
+        active = false;
+      };
+    }, [s.isStaff, user, page]);
+    if (!s.isStaff || !user) return null;
+    const current = result?.user === user && result?.page === page ? result : null;
+    return /* @__PURE__ */ (0, import_jsx_runtime7.jsxs)("div", { className: "sn-screen", children: [
+      /* @__PURE__ */ (0, import_jsx_runtime7.jsx)("p", { className: "sn-note", children: "\u0627\u0644\u0642\u0627\u0626\u0645\u0629 \u0641\u064A\u0647\u0627 \u0627\u0644\u0639\u0645\u0644\u0627\u0621 \u0627\u0644\u0644\u064A \u0627\u0633\u062A\u062E\u062F\u0645\u0648\u0627 \u0627\u0644\u062A\u0637\u0628\u064A\u0642 \u0648\u0647\u0645\u0627 \u0645\u0633\u062C\u0644\u064A\u0646 \u062F\u062E\u0648\u0644 \u0628\u0639\u062F \u0628\u062F\u0621 \u0627\u0644\u062A\u0633\u062C\u064A\u0644. \u0627\u0644\u0632\u064A\u0627\u0631\u0627\u062A \u0645\u0646 \u063A\u064A\u0631 \u062D\u0633\u0627\u0628 \u0645\u0634 \u0628\u062A\u0638\u0647\u0631 \u0647\u0646\u0627." }),
+      !current ? /* @__PURE__ */ (0, import_jsx_runtime7.jsx)(Loading, { label: "\u0628\u0646\u062C\u064A\u0628 \u0628\u064A\u0627\u0646\u0627\u062A \u0627\u0644\u062A\u062C\u0631\u0628\u0629\u2026" }) : null,
+      current?.state === "denied" ? /* @__PURE__ */ (0, import_jsx_runtime7.jsx)(Notice, { tone: "warn", icon: "lock", children: "\u0627\u0644\u0642\u0627\u0626\u0645\u0629 \u062F\u064A \u0644\u062D\u0633\u0627\u0628 \u0635\u0627\u062D\u0628 \u0627\u0644\u062A\u0637\u0628\u064A\u0642 \u0641\u0642\u0637." }) : null,
+      current?.state === "error" ? /* @__PURE__ */ (0, import_jsx_runtime7.jsx)(Notice, { tone: "warn", icon: "alert", children: "\u0645\u0642\u062F\u0631\u0646\u0627\u0634 \u0646\u062C\u064A\u0628 \u0628\u064A\u0627\u0646\u0627\u062A \u0627\u0644\u062A\u062C\u0631\u0628\u0629 \u062F\u0644\u0648\u0642\u062A\u064A. \u0627\u0631\u062C\u0639 \u0648\u062D\u0627\u0648\u0644 \u062A\u0627\u0646\u064A." }) : null,
+      current?.state === "ready" && !current.rows.length && page === 0 ? /* @__PURE__ */ (0, import_jsx_runtime7.jsx)(Empty, { icon: "users", title: "\u0645\u0641\u064A\u0634 \u062A\u062C\u0627\u0631\u0628 \u0645\u0633\u062C\u0644\u0629 \u0644\u0633\u0647", body: "\u0627\u0644\u062D\u0633\u0627\u0628\u0627\u062A \u0647\u062A\u0638\u0647\u0631 \u0647\u0646\u0627 \u0628\u0639\u062F \u0645\u0627 \u0623\u0635\u062D\u0627\u0628\u0647\u0627 \u064A\u0633\u062A\u062E\u062F\u0645\u0648\u0627 \u0627\u0644\u062A\u0637\u0628\u064A\u0642." }) : null,
+      current?.state === "ready" ? /* @__PURE__ */ (0, import_jsx_runtime7.jsxs)(import_jsx_runtime7.Fragment, { children: [
+        /* @__PURE__ */ (0, import_jsx_runtime7.jsx)("div", { className: "sn-rows", children: current.rows.slice(0, 25).map((row) => /* @__PURE__ */ (0, import_jsx_runtime7.jsxs)("div", { className: "sn-card", children: [
+          /* @__PURE__ */ (0, import_jsx_runtime7.jsx)("p", { className: "sn-card-title", children: row.name || "\u0639\u0645\u064A\u0644" }),
+          /* @__PURE__ */ (0, import_jsx_runtime7.jsx)("p", { className: "sn-card-meta", children: /* @__PURE__ */ (0, import_jsx_runtime7.jsx)("bdi", { dir: "ltr", children: row.phone }) }),
+          /* @__PURE__ */ (0, import_jsx_runtime7.jsxs)("p", { className: "sn-kv", children: [
+            /* @__PURE__ */ (0, import_jsx_runtime7.jsx)("span", { children: "\u0623\u0648\u0644 \u0627\u0633\u062A\u062E\u062F\u0627\u0645 \u0645\u0633\u062C\u0651\u0644" }),
+            /* @__PURE__ */ (0, import_jsx_runtime7.jsx)("b", { children: cairoTime.format(new Date(row.first_seen)) })
+          ] }),
+          /* @__PURE__ */ (0, import_jsx_runtime7.jsxs)("p", { className: "sn-kv", children: [
+            /* @__PURE__ */ (0, import_jsx_runtime7.jsx)("span", { children: "\u0622\u062E\u0631 \u0627\u0633\u062A\u062E\u062F\u0627\u0645 \u0645\u0633\u062C\u0651\u0644" }),
+            /* @__PURE__ */ (0, import_jsx_runtime7.jsx)("b", { children: cairoTime.format(new Date(row.last_seen)) })
+          ] }),
+          /* @__PURE__ */ (0, import_jsx_runtime7.jsxs)("p", { className: "sn-kv", children: [
+            /* @__PURE__ */ (0, import_jsx_runtime7.jsx)("span", { children: "\u0639\u0645\u0644 \u0637\u0644\u0628" }),
+            /* @__PURE__ */ (0, import_jsx_runtime7.jsx)("b", { children: row.ordered ? "\u0623\u064A\u0648\u0647" : "\u0644\u0623" })
+          ] })
+        ] }, row.user_id)) }),
+        /* @__PURE__ */ (0, import_jsx_runtime7.jsxs)("div", { className: "sn-actions-row", children: [
+          page > 0 ? /* @__PURE__ */ (0, import_jsx_runtime7.jsx)("button", { className: "sn-btn is-ghost", type: "button", onClick: () => setPage(page - 1), children: "\u0627\u0644\u0633\u0627\u0628\u0642" }) : null,
+          current.rows.length > 25 ? /* @__PURE__ */ (0, import_jsx_runtime7.jsx)("button", { className: "sn-btn is-ghost", type: "button", onClick: () => setPage(page + 1), children: "\u0627\u0644\u062A\u0627\u0644\u064A" }) : null
+        ] })
+      ] }) : null
+    ] });
+  }
 
   // src/App.tsx
   var import_jsx_runtime8 = __toESM(require_jsx_runtime());
@@ -18471,6 +18552,7 @@ Error generating stack: ` + i.message + `
         if (tail === "orders") return { title: "\u0637\u0644\u0628\u0627\u062A \u0627\u0644\u0641\u0631\u0639", back: "/pharmacy", node: /* @__PURE__ */ (0, import_jsx_runtime8.jsx)(PharmacyOrders, {}), tabs: false };
         if (tail === "order") return { title: "\u062A\u0641\u0627\u0635\u064A\u0644 \u0627\u0644\u0637\u0644\u0628", back: "/pharmacy/orders", node: /* @__PURE__ */ (0, import_jsx_runtime8.jsx)(PharmacyOrder, { id: seg[2] || "" }), tabs: false };
         if (tail === "rx") return { title: "\u0631\u0648\u0634\u062A\u0627\u062A \u0627\u0644\u0641\u0631\u0639", back: "/pharmacy", node: /* @__PURE__ */ (0, import_jsx_runtime8.jsx)(PharmacyRx, {}), tabs: false };
+        if (tail === "testers") return { title: "\u0645\u064A\u0646 \u062C\u0631\u0651\u0628 \u0627\u0644\u062A\u0637\u0628\u064A\u0642", back: "/pharmacy", node: /* @__PURE__ */ (0, import_jsx_runtime8.jsx)(PharmacyTesters, {}), tabs: false };
         if (tail === "products") return { title: "\u0645\u062E\u0632\u0648\u0646 \u0627\u0644\u0641\u0631\u0639", back: "/pharmacy", node: /* @__PURE__ */ (0, import_jsx_runtime8.jsx)(PharmacyProducts, {}), tabs: false };
         if (tail === "chat") return { title: seg[2] ? "\u0645\u062D\u0627\u062F\u062B\u0629 \u0639\u0645\u064A\u0644" : "\u0634\u0627\u062A \u0627\u0644\u0641\u0631\u0639", back: seg[2] ? "/pharmacy/chat" : "/pharmacy", node: /* @__PURE__ */ (0, import_jsx_runtime8.jsx)(PharmacyChat, { owner: seg[2] }), tabs: false };
         return { title: "\u0644\u0648\u062D\u0629 \u0627\u0644\u0635\u064A\u062F\u0644\u064A", back: "/", node: /* @__PURE__ */ (0, import_jsx_runtime8.jsx)(PharmacyHome, {}), tabs: false };
