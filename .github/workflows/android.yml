@@ -38,6 +38,29 @@ jobs:
       - name: Copy the web build into the app
         run: npx cap sync android
 
+      - name: Set the app name and version
+        run: |
+          python3 - <<'PY'
+          import os, re
+          base = 'android/app/src/main/res'
+          for folder in ('values', 'values-ar'):
+              path = os.path.join(base, folder, 'strings.xml')
+              os.makedirs(os.path.dirname(path), exist_ok=True)
+              text = open(path).read() if os.path.exists(path) else '<resources>\n</resources>\n'
+              if re.search(r'<string name="app_name">', text):
+                  text = re.sub(r'<string name="app_name">[^<]*</string>', '<string name="app_name">Pharmacy</string>', text)
+              else:
+                  text = text.replace('</resources>', '    <string name="app_name">Pharmacy</string>\n</resources>')
+              open(path, 'w').write(text)
+              print(path, open(path).read().strip().splitlines()[-2:])
+          p = 'android/app/build.gradle'
+          t = open(p).read()
+          t = re.sub(r'versionCode\s+\d+', 'versionCode 2', t)
+          t = re.sub(r'versionName\s+"[^"]*"', 'versionName "1.1"', t)
+          open(p, 'w').write(t)
+          print('version set')
+          PY
+
       - name: Write the release keystore
         env:
           KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
