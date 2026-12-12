@@ -19,6 +19,7 @@
     var deep = params.get('p');
     if (deep) route = decodeURIComponent(deep);
     window.instinctFile = {
+      base: prefix,
       initialRoute: route + location.search,
       route: function (next) {
         try { history.replaceState(null, '', prefix + next); } catch (e) {}

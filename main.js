@@ -14625,6 +14625,17 @@ Error generating stack: ` + i.message + `
   // src/persist.ts
   var KEY = "elnour.v1";
   var HOURS = 12;
+  function capacitor() {
+    const cap2 = window.Capacitor;
+    return cap2 && typeof cap2.isNativePlatform === "function" && cap2.isNativePlatform() ? cap2 : null;
+  }
+  function nativePrefs() {
+    const cap2 = capacitor();
+    return cap2 && cap2.Plugins ? cap2.Plugins.Preferences || null : null;
+  }
+  var nativeBag = {};
+  var nativeHydrated = false;
+  var memoryBag = {};
   function storage() {
     try {
       const store = window.sessionStorage;
@@ -14636,7 +14647,22 @@ Error generating stack: ` + i.message + `
       return null;
     }
   }
+  async function hydrate() {
+    const prefs = nativePrefs();
+    if (!prefs || nativeHydrated) return;
+    try {
+      const got = await prefs.get({ key: KEY });
+      if (got && typeof got.value === "string" && got.value) {
+        const parsed = JSON.parse(got.value);
+        if (parsed && typeof parsed === "object") nativeBag = parsed;
+      }
+    } catch (error) {
+      nativeBag = {};
+    }
+    nativeHydrated = true;
+  }
   function readBag() {
+    if (nativePrefs()) return nativeBag;
     const store = storage();
     if (store) {
       try {
@@ -14646,17 +14672,18 @@ Error generating stack: ` + i.message + `
         return {};
       }
     }
-    try {
-      const raw = typeof window === "undefined" ? "" : String(window.name || "");
-      if (!raw || raw.charAt(0) !== "{") return {};
-      const parsed = JSON.parse(raw);
-      const bag = parsed && parsed[KEY];
-      return bag && typeof bag === "object" ? bag : {};
-    } catch (error) {
-      return {};
-    }
+    return memoryBag;
   }
   function writeBag(bag) {
+    const prefs = nativePrefs();
+    if (prefs) {
+      nativeBag = bag;
+      try {
+        void prefs.set({ key: KEY, value: JSON.stringify(bag) });
+      } catch (error) {
+      }
+      return;
+    }
     const store = storage();
     if (store) {
       try {
@@ -14665,10 +14692,7 @@ Error generating stack: ` + i.message + `
       } catch (error) {
       }
     }
-    try {
-      window.name = JSON.stringify({ [KEY]: bag });
-    } catch (error) {
-    }
+    memoryBag = bag;
   }
   function readValue(key) {
     const entry = readBag()[key];
@@ -14965,6 +14989,8 @@ Error generating stack: ` + i.message + `
         await load();
       } catch (error) {
         toast(friendly(error));
+      } finally {
+        setReady(true);
       }
     }, [load, toast]);
     const booted = (0, import_react.useRef)(false);
@@ -14973,6 +14999,7 @@ Error generating stack: ` + i.message + `
       if (!savedState.ready) return;
       booted.current = true;
       void (async () => {
+        await hydrate();
         const kept = readValue("sn3.session");
         const refresh = kept && kept.refresh ? kept.refresh : saved && saved.refresh ? saved.refresh : "";
         if (refresh) {
@@ -15080,8 +15107,8 @@ Error generating stack: ` + i.message + `
         setCartState((prev) => ({ ...prev, items: prev.items.filter((i) => i.pid !== pid) }));
         return;
       }
-      const cap = byId[pid] ? Math.max(1, byId[pid].stock) : qty;
-      setCartState((prev) => ({ ...prev, items: prev.items.map((i) => i.pid === pid ? { ...i, qty: Math.min(qty, cap) } : i) }));
+      const cap2 = byId[pid] ? Math.max(1, byId[pid].stock) : qty;
+      setCartState((prev) => ({ ...prev, items: prev.items.map((i) => i.pid === pid ? { ...i, qty: Math.min(qty, cap2) } : i) }));
     };
     const removeLine = (pid) => setCartState((prev) => ({ ...prev, items: prev.items.filter((i) => i.pid !== pid) }));
     const clearCart = () => setCartState({ ...EMPTY_CART, mode: cart.mode, pay: cart.pay, addr: cart.addr });
@@ -16004,6 +16031,12 @@ Error generating stack: ` + i.message + `
       action
     ] });
   }
+  function Loading({ label }) {
+    return /* @__PURE__ */ (0, import_jsx_runtime2.jsxs)("div", { className: "sn-loading", role: "status", "aria-live": "polite", children: [
+      /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("span", { className: "sn-spinner", "aria-hidden": "true" }),
+      /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("p", { className: "sn-loading-t", children: label || "\u0628\u0646\u062C\u0647\u0632 \u0627\u0644\u0628\u064A\u0627\u0646\u0627\u062A\u2026" })
+    ] });
+  }
   function Field({
     label,
     value,
@@ -16500,6 +16533,7 @@ Error generating stack: ` + i.message + `
       if (!s.cart.slot && slots.length) s.setCart({ slot: slots[0].id });
       if (!s.cart.addr && addr) s.setCart({ addr: addr.id });
     }, [s.cart.slot, s.cart.addr, addr, slots.length]);
+    if (!s.ready) return /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(Loading, { label: "\u0628\u0646\u062C\u0647\u0632 \u0627\u0644\u0633\u0644\u0629\u2026" });
     if (!s.cartLines.length) {
       return /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(Empty, { icon: "cart", title: "\u0645\u0641\u064A\u0634 \u0623\u0635\u0646\u0627\u0641 \u0646\u0643\u0645\u0644 \u0628\u064A\u0647\u0627", body: "\u0627\u0644\u0633\u0644\u0629 \u0641\u0627\u0636\u064A\u0629\u060C \u0636\u064A\u0641 \u062F\u0648\u0627 \u0627\u0644\u0623\u0648\u0644 \u0648\u0628\u0639\u062F\u064A\u0646 \u0643\u0645\u0651\u0644 \u0627\u0644\u0637\u0644\u0628.", action: /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(Link, { to: "/search", className: "sn-btn is-primary", children: "\u062F\u0648\u0651\u0631" }) });
     }
@@ -16661,6 +16695,18 @@ Error generating stack: ` + i.message + `
   function Orders() {
     const s = useStore();
     const last = s.orders[0];
+    if (!s.ready) return /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(Loading, { label: "\u0628\u0646\u062C\u0647\u0632 \u0637\u0644\u0628\u0627\u062A\u0643\u2026" });
+    if (!s.user) {
+      return /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(
+        Empty,
+        {
+          icon: "user",
+          title: "\u0633\u062C\u0651\u0644 \u062F\u062E\u0648\u0644 \u062A\u0634\u0648\u0641 \u0637\u0644\u0628\u0627\u062A\u0643",
+          body: "\u0637\u0644\u0628\u0627\u062A\u0643 \u0645\u062D\u0641\u0648\u0638\u0629 \u0639\u0644\u0649 \u062D\u0633\u0627\u0628\u0643\u060C \u0648\u062F\u062E\u0648\u0644\u0643 \u0628\u064A\u0641\u062A\u062D\u0647\u0627 \u0639\u0644\u0649 \u0623\u064A \u062C\u0647\u0627\u0632.",
+          action: /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(Link, { to: "/auth?next=/orders", className: "sn-btn is-primary", children: "\u0633\u062C\u0651\u0644 \u062F\u062E\u0648\u0644" })
+        }
+      );
+    }
     if (!s.orders.length) {
       return /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(
         Empty,
@@ -16705,6 +16751,7 @@ Error generating stack: ` + i.message + `
   function OrderDetail({ id: id2 }) {
     const s = useStore();
     const order = s.order(id2);
+    if (!s.ready) return /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(Loading, { label: "\u0628\u0646\u062C\u0647\u0632 \u0627\u0644\u0637\u0644\u0628\u2026" });
     if (!order) return /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(Empty, { icon: "box", title: "\u0627\u0644\u0637\u0644\u0628 \u0645\u0634 \u0645\u0648\u062C\u0648\u062F", body: "\u064A\u0645\u0643\u0646 \u0627\u062A\u062D\u0630\u0641 \u0645\u0639 \u062D\u0633\u0627\u0628 \u0642\u062F\u064A\u0645.", action: /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(Link, { to: "/orders", className: "sn-btn is-primary", children: "\u0643\u0644 \u0627\u0644\u0637\u0644\u0628\u0627\u062A" }) });
     const steps = ["placed", "confirmed", "preparing", "out", "delivered"];
     const current = steps.indexOf(order.status);
@@ -18127,6 +18174,12 @@ Error generating stack: ` + i.message + `
       }
       s.toast(result.msg);
       nav("/pharmacy");
+      try {
+        const file = window.instinctFile;
+        const base = file && typeof file.base === "string" ? file.base : "";
+        window.history.replaceState(null, "", base + "/pharmacy");
+      } catch (error2) {
+      }
     };
     return /* @__PURE__ */ (0, import_jsx_runtime7.jsxs)("div", { className: "sn-screen", children: [
       /* @__PURE__ */ (0, import_jsx_runtime7.jsxs)("div", { className: "sn-auth-head", children: [
@@ -18234,7 +18287,7 @@ Error generating stack: ` + i.message + `
 
   // src/App.tsx
   var import_jsx_runtime8 = __toESM(require_jsx_runtime());
-  function view(seg, query, staff) {
+  function view(seg, query, staff, ready) {
     const head = seg[0] || "";
     const tail = seg[1] || "";
     if (!head) return { title: "\u0635\u064A\u062F\u0644\u064A\u0629 \u0627\u0644\u0646\u0648\u0631", node: /* @__PURE__ */ (0, import_jsx_runtime8.jsx)(Home, {}), tabs: true, cart: true, bell: true };
@@ -18274,6 +18327,7 @@ Error generating stack: ` + i.message + `
       case "auth":
         return { title: "\u0627\u0644\u062D\u0633\u0627\u0628", back: "/", node: /* @__PURE__ */ (0, import_jsx_runtime8.jsx)(Auth, { next: query.next }), tabs: false };
       case "pharmacy": {
+        if (!ready) return { title: "\u0644\u0648\u062D\u0629 \u0627\u0644\u0635\u064A\u062F\u0644\u064A", back: "/", node: /* @__PURE__ */ (0, import_jsx_runtime8.jsx)(Loading, { label: "\u0628\u0646\u062C\u0647\u0632 \u0644\u0648\u062D\u0629 \u0627\u0644\u0641\u0631\u0639\u2026" }), tabs: false };
         if (!staff) return { title: "\u062F\u062E\u0648\u0644 \u0627\u0644\u0635\u064A\u062F\u0644\u064A", back: "/", node: /* @__PURE__ */ (0, import_jsx_runtime8.jsx)(PharmacyLogin, {}), tabs: false };
         if (!tail || tail === "login") return { title: "\u0644\u0648\u062D\u0629 \u0627\u0644\u0635\u064A\u062F\u0644\u064A", back: "/", node: /* @__PURE__ */ (0, import_jsx_runtime8.jsx)(PharmacyHome, {}), tabs: false };
         if (tail === "orders") return { title: "\u0637\u0644\u0628\u0627\u062A \u0627\u0644\u0641\u0631\u0639", back: "/pharmacy", node: /* @__PURE__ */ (0, import_jsx_runtime8.jsx)(PharmacyOrders, {}), tabs: false };
@@ -18299,7 +18353,7 @@ Error generating stack: ` + i.message + `
   function Shell() {
     const s = useStore();
     const { path, query } = useRoute();
-    const current = view(segments(path), query, s.isStaff);
+    const current = view(segments(path), query, s.isStaff, s.ready);
     return /* @__PURE__ */ (0, import_jsx_runtime8.jsx)("div", { className: "sn-page", "data-theme": s.theme, children: /* @__PURE__ */ (0, import_jsx_runtime8.jsxs)("div", { className: "sn-app", children: [
       /* @__PURE__ */ (0, import_jsx_runtime8.jsx)(
         TopBar,
@@ -18325,6 +18379,13 @@ Error generating stack: ` + i.message + `
   // src/main.tsx
   var import_jsx_runtime9 = __toESM(require_jsx_runtime());
   (0, import_client.createRoot)(document.getElementById("root")).render(/* @__PURE__ */ (0, import_jsx_runtime9.jsx)(FileRouter, { children: /* @__PURE__ */ (0, import_jsx_runtime9.jsx)(App, {}) }));
+  var cap = window.Capacitor;
+  if (cap && typeof cap.isNativePlatform === "function" && cap.isNativePlatform() && cap.Plugins && cap.Plugins.App) {
+    cap.Plugins.App.addListener("backButton", (event) => {
+      if (event && event.canGoBack) window.history.back();
+      else window.location.replace("/");
+    });
+  }
 })();
 /*! Bundled license information:
 
